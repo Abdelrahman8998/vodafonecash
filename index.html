@@ -125,7 +125,7 @@
                     في <span class="bg-gradient-to-l from-brand to-brand-dark bg-clip-text text-transparent">السحب على جوائز نقدية</span>
                 </h1>
                 <p class="mt-3 text-sm text-slate-500 font-semibold leading-relaxed max-w-xs mx-auto">
-                    لو أنت مسجل قبل كده، نفس النموذج هيدخّلك على حسابك مباشرة.
+                    طريقة التسجيل سهلة جدا كل اللي عليك تكتب رقم ، وتضغط على تسجيل.
                 </p>
             </div>
 
@@ -142,7 +142,7 @@
                             </div>
                         </div>
                         <div class="mt-1.5 flex items-center justify-between text-xs">
-                            <span class="text-slate-400 font-bold">مثال: 01012345678</span>
+                            <span class="text-slate-400 font-bold">مثال  01012345678</span>
                             <span id="counter" class="font-bold text-slate-400 tabular-nums" dir="ltr">0 / 11</span>
                         </div>
                         <p id="errorMsg" class="hidden items-center gap-1.5 mt-2 text-xs text-red-600 font-bold" role="alert">
@@ -154,7 +154,7 @@
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
                         <input type="checkbox" id="consent" required class="mt-1 w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand/30">
                         <label for="consent" class="text-[11px] text-slate-500 font-semibold leading-relaxed cursor-pointer">
-                            أوافق على استخدام رقم هاتفي للتواصل معي بخصوص السحب فقط.
+                            أوافق على الشروط والأحكام وسياسة الخصوصية.
                         </label>
                     </div>
 
@@ -173,7 +173,7 @@
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                         <div class="w-9 h-9 rounded-xl bg-brand text-white text-sm font-black flex items-center justify-center mb-2.5">1</div>
                         <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">سجّل رقمك</p>
-                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">رقم هاتفك يُستخدم فقط للتواصل في حال الفوز.</p>
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">سجل دخول برقم تلفونك.</p>
                     </div>
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                         <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center mb-2.5">
@@ -186,9 +186,9 @@
             </section>
 
             <!-- Clean, minimal participation reassurance -->
-            <p class="mt-5 text-center text-[11px] leading-relaxed font-semibold text-slate-400">
+            <!--<p class="mt-5 text-center text-[11px] leading-relaxed font-semibold text-slate-400">
                 يُستخدم رقم هاتفك للتواصل معك بخصوص المشاركة فقط.
-            </p>
+            </p>-->
 
         </div>
     </main>
@@ -566,7 +566,7 @@
         }
 
         if (!consentCheckbox.checked) {
-            showToast('يرجى الموافقة على استخدام رقم الهاتف للتواصل بخصوص السحب', 'warning');
+            showToast('يرجى الموافقة على الشروط والأحكام وسياسة الخصوصية.', 'warning');
             consentCheckbox.focus();
             return;
         }
