@@ -2,269 +2,712 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مسابقة فودافون كاش</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>لوحة المشارك — السحب على جوائز نقدية</title>
+    <meta name="description" content="سجّل رقمك للمشاركة في السحب على جوائز نقدية. تابع حالة مشاركتك من لوحة التحكم.">
+    <meta name="theme-color" content="#E60000">
 
-    <!-- أيقونة الصفحة (Favicon) -->
-    <link rel="icon" type="image/png" href="logo1.png">
-    <link rel="shortcut icon" type="image/png" href="logo1.png">
-    <link rel="apple-touch-icon" href="logo1.png">
-
-    <meta name="description" content="مسابقة فودافون كاش وسحب الستين الف فودافون كاش على 60 ألف جنيه. سجل رقم محفظتك الشغال وادخل السحب.">
-    <meta name="keywords" content="مسابقة فودافون كاش, فودافون كاش, كاش, مسابقة الستين الف فودافون كاش, سحب الستين الف فودافون كاش">
-    <meta property="og:title" content="مسابقة فودافون كاش">
-    <meta property="og:description" content="مسابقة الستين الف فودافون كاش وسحب الستين الف فودافون كاش على 60 ألف جنيه.">
-    <meta property="og:type" content="website">
-    
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Cairo -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
-                    },
-                    colors: {
-                        vodafone: {
-                            DEFAULT: '#E60000',
-                            dark: '#BD0000',
-                            darker: '#990000',
-                            light: '#FFF5F5'
-                        }
-                    },
-                    boxShadow: {
-                        'cta': '0 14px 28px -6px rgba(230, 0, 0, 0.35)',
-                        'cta-hover': '0 20px 35px -6px rgba(230, 0, 0, 0.45)',
-                    }
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: { brand: { DEFAULT: '#E60000', dark: '#B80000', light: '#FFF7F7' } }
                 }
             }
         }
     </script>
-    
+
     <style>
-        body { 
-            -webkit-tap-highlight-color: transparent;
-            background-color: #ffffff;
-            background-image: radial-gradient(circle at 50% 0%, rgba(230, 0, 0, 0.045) 0%, transparent 50%);
+        body { -webkit-tap-highlight-color: transparent; background-color: #FAFBFC; }
+        input[type="tel"]::-webkit-inner-spin-button, input[type="tel"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="tel"] { -moz-appearance: textfield; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+        .animate-shake { animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes floatIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        .reveal { animation: floatIn 0.6s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes viewFade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .view-anim { animation: viewFade 0.4s ease-out both; }
+
+        /* ═══ TOAST ═══ */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-14px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to   { opacity: 0; transform: translateY(-12px) scale(0.95); }
+        }
+        .toast-item {
+            animation: toastIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .toast-item.dismissing {
+            animation: toastOut 0.3s ease-out both;
         }
 
-        input[type="tel"]::-webkit-inner-spin-button,
-        input[type="tel"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
+        /* ═══ CONFIRM MODAL ═══ */
+        #confirmModal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 180;
         }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-5px); }
-            40%, 80% { transform: translateX(5px); }
+        #confirmModal.open {
+            opacity: 1;
+            pointer-events: auto;
         }
-        .animate-shake {
-            animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        #confirmModal .confirm-card {
+            transform: scale(0.92) translateY(8px);
+            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
+        #confirmModal.open .confirm-card {
+            transform: scale(1) translateY(0);
+        }
+        body.modal-open { overflow: hidden; }
     </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex flex-col items-center justify-center px-6 py-12 sm:px-10 lg:py-16 selection:bg-vodafone selection:text-white">
+<body class="text-slate-900 antialiased min-h-screen">
 
-    <!-- Free Open Space Container -->
-    <main class="w-full max-w-md mx-auto flex flex-col items-center text-center space-y-9">
-        
-        <!-- 1. Brand Logo -->
-        <div class="w-full flex justify-center">
-            <img 
-                src="logo.png" 
-                alt="مسابقة فودافون كاش - سحب الستين الف فودافون كاش" 
-                class="w-full max-w-[250px] sm:max-w-[280px] h-auto object-contain mix-blend-multiply" 
-                onerror="this.style.display='none'"
-            >
-        </div>
+<!-- ═══════════════════════════════════════════════════════════
+     TOAST STACK
+     ═══════════════════════════════════════════════════════════ -->
+<div id="toastStack" class="fixed top-3 left-3 right-3 sm:left-auto sm:right-5 sm:top-5 sm:w-[360px] z-[200] flex flex-col gap-2.5 pointer-events-none"></div>
 
-        <!-- 2. Title, Two Steps & Qualification Section -->
-        <div class="w-full space-y-6">
-            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight">
-                سحب على <span class="text-vodafone">60 ألف جنيه</span>
-            </h1>
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW 1: REGISTER / LOGIN
+     ═══════════════════════════════════════════════════════════ -->
+<div id="view-register" class="min-h-screen flex flex-col view-anim">
 
-            <!-- Two Steps -->
-            <div class="space-y-3 max-w-sm mx-auto text-right">
-                <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-vodafone text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                    <p class="text-sm sm:text-base text-slate-800 leading-relaxed font-bold">
-                        اكتب رقم موبايلك اللي عليه المحفظة وشغال.
-                    </p>
+    <header class="w-full px-4 sm:px-6 pt-5 pb-2">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+                        <path d="M7 6H5a2 2 0 0 0-2 2v1a3 3 0 0 0 3 3M17 6h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3"/>
+                    </svg>
                 </div>
-
-                <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-semibold">
-                        يفضّل يكون الرقم عليه واتساب عشان نقدر نتواصل معاك بسهولة.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Qualification Section (Placed right below the two steps) -->
-            <div class="w-full max-w-sm mx-auto pt-4 border-t border-slate-100 text-right space-y-3">
-                <h2 class="text-base sm:text-lg font-black text-slate-900">
-                    إزاي تأهل نفسك للفوز؟
-                </h2>
-
-                <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-semibold">
-                    <p class="flex items-start gap-2.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-vodafone shrink-0 mt-2"></span>
-                        <span>اعمل عمليات سحب وإيداع من الرقم اللي هتسجل بيه دلوقتي عشان تزود فرصة الفوز.</span>
-                    </p>
-
-                    <p class="flex items-start gap-2.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-vodafone shrink-0 mt-2"></span>
-                        <span>مش شرط تكون المبالغ كبيرة، المهم إن عدد التحويلات يكون هو الأكبر.</span>
-                    </p>
-
-                    <p class="flex items-start gap-2.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-vodafone shrink-0 mt-2"></span>
-                        <span>أول ما تسجل رقمك دلوقتي، خدمة العملاء هتبعتلك رسالة على الواتساب تتابع معاك، وممكن تكون إنت المحظوظ معانا.</span>
-                    </p>
+                <div class="leading-tight">
+                    <p class="text-[10px] font-extrabold text-brand tracking-wider uppercase">سحب ترويجي</p>
+                    <p class="text-sm font-black text-slate-900">جوائز نقدية</p>
                 </div>
             </div>
         </div>
+    </header>
 
-        <!-- 3. Interactive Form -->
-        <form id="loginForm" class="w-full space-y-5" novalidate>
-            <div class="space-y-2">
-                <div class="flex items-center justify-between px-1">
-                    <label for="phone" class="text-xs sm:text-sm font-extrabold text-slate-800">
-                        رقم الموبايل
-                    </label>
-                    <span id="charCount" class="text-xs font-bold text-slate-400 tabular-nums transition-colors" dir="ltr">
-                        0 / 11
-                    </span>
-                </div>
+    <main class="flex-1 w-full px-4 sm:px-6 py-4 sm:py-6">
+        <div class="max-w-md mx-auto">
 
-                <!-- Clean Modern Input -->
-                <div id="inputBox" dir="ltr" class="relative flex items-center bg-slate-50/80 rounded-2xl border-2 border-slate-200 focus-within:border-vodafone focus-within:bg-white focus-within:ring-4 focus-within:ring-vodafone/10 transition-all duration-200">
-                    
-                    <input 
-                        type="tel" 
-                        id="phone" 
-                        name="phone"
-                        maxlength="11"
-                        inputmode="numeric"
-                        autocomplete="tel"
-                        placeholder="010XXXXXXXX"
-                        required
-                        class="w-full bg-transparent text-center text-xl sm:text-2xl font-black tracking-widest py-4 px-5 text-slate-900 focus:outline-none placeholder:text-slate-300 placeholder:font-semibold placeholder:tracking-wider"
-                    >
+            <div class="text-center mt-2 sm:mt-4 reveal">
+                <h1 class="text-[1.65rem] leading-[1.2] sm:text-3xl font-black text-slate-900 tracking-tight">
+                    سجّل رقمك للمشاركة<br>
+                    في <span class="bg-gradient-to-l from-brand to-brand-dark bg-clip-text text-transparent">السحب على جوائز نقدية</span>
+                </h1>
+                <p class="mt-3 text-sm text-slate-500 font-semibold leading-relaxed max-w-xs mx-auto">
+                    لو أنت مسجل قبل كده، نفس النموذج هيدخّلك على حسابك مباشرة.
+                </p>
+            </div>
 
-                    <!-- Live Validation Checkmark -->
-                    <div class="pr-4 flex items-center">
-                        <div id="validBadge" class="hidden w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                            </svg>
+            <!-- FORM -->
+            <div class="mt-6 sm:mt-7 reveal" style="animation-delay: .08s">
+                <form id="regForm" class="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 p-5 sm:p-6 space-y-4" novalidate>
+
+                    <div>
+                        <label for="phone" class="block text-sm font-extrabold text-slate-800 mb-2">رقم الموبايل</label>
+                        <div id="inputWrap" class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-slate-200 focus-within:border-brand focus-within:bg-white focus-within:ring-4 focus-within:ring-brand/10 transition-all overflow-hidden" dir="ltr">
+                            <input type="tel" id="phone" name="phone" maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="010 XXXX XXXX" required class="w-full min-w-0 bg-transparent text-center text-lg sm:text-xl font-black tracking-widest py-4 px-3 text-slate-900 focus:outline-none placeholder:text-slate-300 placeholder:font-semibold">
+                            <div id="validCheck" class="hidden absolute left-3 w-6 h-6 rounded-full bg-emerald-500 text-white items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            </div>
                         </div>
+                        <div class="mt-1.5 flex items-center justify-between text-xs">
+                            <span class="text-slate-400 font-bold">مثال: 01012345678</span>
+                            <span id="counter" class="font-bold text-slate-400 tabular-nums" dir="ltr">0 / 11</span>
+                        </div>
+                        <p id="errorMsg" class="hidden items-center gap-1.5 mt-2 text-xs text-brand font-bold" role="alert">
+                            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            <span id="errorText">من فضلك اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 010/011/012/015)</span>
+                        </p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <input type="checkbox" id="consent" required class="mt-1 w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand/30">
+                        <label for="consent" class="text-[11px] text-slate-500 font-semibold leading-relaxed cursor-pointer">
+                            أوافق على <a href="#privacy" class="text-brand underline font-bold">سياسة الخصوصية</a> وعلى استخدام رقم هاتفي للتواصل معي بخصوص السحب فقط.
+                        </label>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-brand hover:bg-brand-dark text-white font-extrabold text-base py-4 rounded-2xl shadow-lg shadow-brand/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <span id="btnText">دخول / تسجيل</span>
+                        <svg id="btnArrow" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        <svg id="btnSpinner" class="hidden animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEPS -->
+            <section class="mt-8 reveal" style="animation-delay: .15s">
+                <h3 class="text-center text-xs font-extrabold text-slate-400 tracking-wider mb-4">خطوتين وتبقى داخل السحب</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                        <div class="w-9 h-9 rounded-xl bg-brand text-white text-sm font-black flex items-center justify-center mb-2.5">1</div>
+                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">سجّل رقمك</p>
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">رقم هاتفك يُستخدم فقط للتواصل في حال الفوز.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center mb-2.5">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24z"/></svg>
+                        </div>
+                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">انتظر التواصل</p>
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">يُفضل أن يكون الرقم عليه واتساب لتسهيل التواصل.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUALIFICATION -->
+            <section class="mt-5 reveal" style="animation-delay: .22s">
+                <div class="bg-gradient-to-br from-brand-light to-white rounded-2xl p-5 border border-brand/10">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c1.5 0 2.9.37 4.14 1"/></svg>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900">ملاحظات هامة</h3>
+                    </div>
+                    <ul class="space-y-2.5">
+                        <li class="flex items-start gap-2 text-[12.5px] text-slate-600 font-semibold leading-relaxed">
+                            <svg class="w-4 h-4 text-brand shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                            <span>هذا السحب ترويجي ومستقل، وليس تابعًا لشركة فودافون أو أي جهة أخرى.</span>
+                        </li>
+                        <li class="flex items-start gap-2 text-[12.5px] text-slate-600 font-semibold leading-relaxed">
+                            <svg class="w-4 h-4 text-brand shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                            <span>لا نطلب أي بيانات بنكية أو كلمات مرور. رقم الهاتف فقط للتواصل.</span>
+                        </li>
+                        <li class="flex items-start gap-2 text-[12.5px] text-slate-600 font-semibold leading-relaxed">
+                            <svg class="w-4 h-4 text-brand shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                            <span>كل رقم موبايل له فرصة واحدة فقط في السحب.</span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="privacy" class="mt-5 reveal" style="animation-delay: .25s">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-[11px] text-slate-500 font-semibold leading-relaxed space-y-2">
+                    <p class="font-black text-slate-700 text-xs">سياسة الخصوصية وإخلاء المسؤولية</p>
+                    <p>هذا الموقع يُدار بواسطة جهة مستقلة ولا يمثل شركة فودافون أو أي من الشركات التابعة لها. جميع العلامات التجارية المذكورة هي ملك لأصحابها.</p>
+                    <p>نحن نجمع رقم هاتفك فقط لغرض التواصل معك في حال فوزك. لا نشارك بياناتك مع أي طرف ثالث، ولا نستخدمها لأي غرض تسويقي. يمكنك طلب حذف بياناتك في أي وقت عبر التواصل معنا.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="w-full px-4 sm:px-6 py-6 mt-4">
+        <div class="max-w-md mx-auto text-center">
+            <p class="text-[11px] font-bold text-slate-400">© 2025 — جميع الحقوق محفوظة</p>
+            <div class="flex items-center justify-center gap-3 mt-2 text-[10px] font-bold text-slate-400">
+                <a href="#privacy" class="hover:text-brand transition">إخلاء المسؤولية</a>
+                <span class="w-px h-2.5 bg-slate-300"></span>
+                <a href="#privacy" class="hover:text-brand transition">سياسة الخصوصية</a>
+                <span class="w-px h-2.5 bg-slate-300"></span>
+                <a href="#" class="hover:text-brand transition">تواصل معنا</a>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW 2: DASHBOARD (Member Area)
+     ═══════════════════════════════════════════════════════════ -->
+<div id="view-dashboard" class="hidden min-h-screen flex flex-col bg-slate-50 view-anim">
+
+    <header class="w-full px-4 sm:px-6 pt-5 pb-3 bg-white border-b border-slate-100">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+                        <path d="M7 6H5a2 2 0 0 0-2 2v1a3 3 0 0 0 3 3M17 6h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <p class="text-[10px] font-extrabold text-brand tracking-wider uppercase">حسابي</p>
+                    <p class="text-sm font-black text-slate-900">لوحة المشارك</p>
+                </div>
+            </div>
+            <button id="logoutBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-brand text-xs font-extrabold transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                خروج
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full px-4 sm:px-6 py-6">
+        <div class="max-w-md mx-auto space-y-4">
+
+            <!-- Welcome Card -->
+            <div class="bg-gradient-to-br from-brand to-brand-dark rounded-3xl p-6 text-white shadow-xl shadow-brand/30 relative overflow-hidden reveal">
+                <div class="absolute -top-10 -left-10 w-36 h-36 rounded-full bg-white/10"></div>
+                <div class="absolute -bottom-14 -right-10 w-44 h-44 rounded-full bg-white/5"></div>
+                <div class="relative">
+                    <p class="text-[11px] font-bold text-white/80 mb-1" id="greetingText">مرحبًا بك</p>
+                    <h2 class="text-[22px] font-black mb-3 tracking-wider" dir="ltr" id="userPhone">—</h2>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/10">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span class="text-[11px] font-extrabold">عضو نشط في السحب</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Card -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm reveal" style="animation-delay:.08s">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c1.5 0 2.9.37 4.14 1"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-black text-slate-900">أنت مشارك في السحب</h3>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">رقمك مسجل في قائمة المشاركين بنجاح</p>
                     </div>
                 </div>
 
-                <!-- Error Message -->
-                <div class="min-h-[20px] px-1 text-right">
-                    <p id="errorMsg" class="hidden flex items-center gap-1.5 text-xs sm:text-sm text-vodafone font-bold">
-                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                        </svg>
-                        <span>من فضلك اكتب رقم موبايل مصري صح مكون من 11 رقم</span>
-                    </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">تاريخ المشاركة</p>
+                        <p class="text-xs font-black text-slate-900" id="userSince">—</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">حالة الحساب</p>
+                        <p class="text-xs font-black text-emerald-600">نشط</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Primary CTA Button -->
-            <button 
-                type="submit" 
-                id="submitBtn"
-                class="w-full bg-vodafone hover:bg-vodafone-dark text-white font-extrabold text-base sm:text-lg py-4 px-8 rounded-2xl shadow-cta hover:shadow-cta-hover transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5 group"
-            >
-                <span id="btnText">كمّل التسجيل</span>
-                <svg id="btnArrow" class="w-5 h-5 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                <svg id="btnSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-            </button>
-        </form>
+            <!-- Next Steps -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm reveal" style="animation-delay:.15s">
+                <h3 class="text-sm font-black text-slate-900 mb-3.5">إيه الخطوة الجاية؟</h3>
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">خليك متابع رقمك على الواتساب — هنكلمك لو كنت من الفائزين.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">احتفظ برقمك شغال عشان نقدر نوصلك في أي وقت.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">تقدر تزور الصفحة دي في أي وقت لمتابعة حالة مشاركتك.</p>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Account Info -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm reveal" style="animation-delay:.22s">
+                <h3 class="text-sm font-black text-slate-900 mb-3">معلومات الحساب</h3>
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                        <span class="text-xs font-bold text-slate-500">رقم الموبايل</span>
+                        <span class="text-xs font-black text-slate-900 tracking-wider" dir="ltr" id="accountPhone">—</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                        <span class="text-xs font-bold text-slate-500">نوع العضوية</span>
+                        <span class="text-xs font-black text-slate-900">مشارك في السحب</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-xs font-bold text-slate-500">طريقة التواصل</span>
+                        <span class="text-xs font-black text-slate-900">هاتف / واتساب</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Note -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 reveal" style="animation-delay:.28s">
+                <div class="flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                        <p class="text-[11px] font-black text-amber-900 mb-1">تنبيه مهم</p>
+                        <p class="text-[11px] font-semibold text-amber-800 leading-relaxed">إحنا مش هنطلب منك أي بيانات بنكية أو كلمات مرور في أي وقت. لو حد طلب منك حاجة زي كده، يبقى مش من عندنا.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </main>
 
-    <script>
-        const form = document.getElementById('loginForm');
-        const phoneInput = document.getElementById('phone');
-        const inputBox = document.getElementById('inputBox');
-        const errorMsg = document.getElementById('errorMsg');
-        const charCount = document.getElementById('charCount');
-        const validBadge = document.getElementById('validBadge');
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = document.getElementById('btnText');
-        const btnArrow = document.getElementById('btnArrow');
-        const btnSpinner = document.getElementById('btnSpinner');
+    <footer class="w-full px-4 sm:px-6 py-6">
+        <div class="max-w-md mx-auto text-center">
+            <p class="text-[11px] font-bold text-slate-400">© 2025 — جميع الحقوق محفوظة</p>
+            <div class="flex items-center justify-center gap-3 mt-2 text-[10px] font-bold text-slate-400">
+                <a href="#" class="hover:text-brand transition">سياسة الخصوصية</a>
+                <span class="w-px h-2.5 bg-slate-300"></span>
+                <a href="#" class="hover:text-brand transition">تواصل معنا</a>
+            </div>
+        </div>
+    </footer>
+</div>
 
-        phoneInput.addEventListener('input', function () {
-            this.value = this.value.replace(/[^0-9]/g, '');
-            const len = this.value.length;
-            charCount.textContent = `${len} / 11`;
+<!-- ═══════════════════════════════════════════════════════════
+     CONFIRM MODAL (بديل confirm)
+     ═══════════════════════════════════════════════════════════ -->
+<div id="confirmModal" class="fixed inset-0 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-confirm-cancel></div>
+    <div class="confirm-card relative bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+        <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+        </div>
+        <h3 class="text-base font-black text-slate-900 mb-1.5">تسجيل الخروج</h3>
+        <p class="text-sm text-slate-500 font-semibold leading-relaxed mb-5">هل أنت متأكد إنك عايز تسجل خروج من حسابك؟</p>
+        <div class="flex gap-2.5">
+            <button type="button" data-confirm-cancel class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-extrabold transition active:scale-[0.97]">إلغاء</button>
+            <button type="button" data-confirm-ok class="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-extrabold transition active:scale-[0.97]">تسجيل الخروج</button>
+        </div>
+    </div>
+</div>
 
-            const isValid = /^01[0125][0-9]{8}$/.test(this.value);
+<script>
+    // ════════════════════════════════════════════════════════════
+    // Supabase setup
+    // ════════════════════════════════════════════════════════════
+    const SUPABASE_URL = 'https://dfisixrmxfbabxsxpacy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_30n7Lo_LfMxIfxcFdBLVcQ_eWUkCw52';
 
-            if (isValid) {
-                validBadge.classList.remove('hidden');
-                charCount.classList.replace('text-slate-400', 'text-emerald-600');
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SESSION_KEY = 'vf_session_v2';
+
+    // ── Views ──
+    const viewRegister = document.getElementById('view-register');
+    const viewDashboard = document.getElementById('view-dashboard');
+
+    // ── Register form elements ──
+    const form = document.getElementById('regForm');
+    const phoneInput = document.getElementById('phone');
+    const inputWrap = document.getElementById('inputWrap');
+    const errorMsg = document.getElementById('errorMsg');
+    const errorText = document.getElementById('errorText');
+    const counter = document.getElementById('counter');
+    const validCheck = document.getElementById('validCheck');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnArrow = document.getElementById('btnArrow');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const consentCheckbox = document.getElementById('consent');
+
+    // ── Dashboard elements ──
+    const greetingText = document.getElementById('greetingText');
+    const userPhone = document.getElementById('userPhone');
+    const accountPhone = document.getElementById('accountPhone');
+    const userSince = document.getElementById('userSince');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // ── Toast & Confirm ──
+    const toastStack = document.getElementById('toastStack');
+    const confirmModal = document.getElementById('confirmModal');
+
+    const VALID_PHONE = /^01[0125][0-9]{8}$/;
+
+    // ════════════════════════════════════════════════════════════
+    // TOAST SYSTEM
+    // ════════════════════════════════════════════════════════════
+    const TOAST_STYLES = {
+        success: { bg: 'bg-emerald-100', color: 'text-emerald-600', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
+        error:   { bg: 'bg-red-100',     color: 'text-red-600',     icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' },
+        warning: { bg: 'bg-amber-100',   color: 'text-amber-600',   icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>' },
+        info:    { bg: 'bg-slate-100',   color: 'text-slate-600',   icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4M12 8h.01"/></svg>' }
+    };
+
+    function showToast(message, type = 'info', duration = 4000) {
+        const s = TOAST_STYLES[type] || TOAST_STYLES.info;
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-item pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-lg shadow-slate-900/5';
+        toast.innerHTML = `
+            <div class="w-8 h-8 rounded-lg ${s.bg} ${s.color} flex items-center justify-center shrink-0">${s.icon}</div>
+            <p class="flex-1 min-w-0 pt-1 text-[13px] font-bold text-slate-800 leading-snug">${message}</p>
+            <button type="button" class="shrink-0 w-6 h-6 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-400 transition" aria-label="إغلاق">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        `;
+
+        toast.querySelector('button').addEventListener('click', () => dismissToast(toast));
+        toastStack.appendChild(toast);
+
+        if (duration > 0) setTimeout(() => dismissToast(toast), duration);
+    }
+
+    function dismissToast(toast) {
+        if (!toast || toast.dataset.dismissing) return;
+        toast.dataset.dismissing = '1';
+        toast.classList.add('dismissing');
+        setTimeout(() => toast.remove(), 300);
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // CONFIRM MODAL
+    // ════════════════════════════════════════════════════════════
+    let confirmResolver = null;
+
+    function showConfirm() {
+        confirmModal.classList.add('open');
+        document.body.classList.add('modal-open');
+        return new Promise(resolve => { confirmResolver = resolve; });
+    }
+
+    function closeConfirm(result) {
+        confirmModal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+        if (confirmResolver) {
+            confirmResolver(result);
+            confirmResolver = null;
+        }
+    }
+
+    document.querySelectorAll('[data-confirm-cancel]').forEach(el => {
+        el.addEventListener('click', () => closeConfirm(false));
+    });
+    document.querySelectorAll('[data-confirm-ok]').forEach(el => {
+        el.addEventListener('click', () => closeConfirm(true));
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && confirmModal.classList.contains('open')) closeConfirm(false);
+    });
+
+    // ════════════════════════════════════════════════════════════
+    // Session management
+    // ════════════════════════════════════════════════════════════
+    function getSession() {
+        try {
+            const raw = localStorage.getItem(SESSION_KEY);
+            if (!raw) return null;
+            const s = JSON.parse(raw);
+            if (s && s.phone && VALID_PHONE.test(s.phone)) return s;
+            return null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveSession(session) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+    }
+
+    function clearSession() {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // View switching
+    // ════════════════════════════════════════════════════════════
+    function showRegister() {
+        viewDashboard.classList.add('hidden');
+        viewRegister.classList.remove('hidden');
+        viewRegister.classList.remove('view-anim');
+        void viewRegister.offsetWidth;
+        viewRegister.classList.add('view-anim');
+        window.scrollTo(0, 0);
+    }
+
+    function showDashboard(session) {
+        const isReturning = session.returning === true;
+
+        greetingText.textContent = isReturning ? 'أهلاً بيك تاني' : 'مرحبًا بك';
+        userPhone.textContent = session.phone;
+        accountPhone.textContent = session.phone;
+
+        if (session.registeredAt) {
+            const d = new Date(session.registeredAt);
+            if (!isNaN(d.getTime())) {
+                userSince.textContent = d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
             } else {
-                validBadge.classList.add('hidden');
-                charCount.classList.replace('text-emerald-600', 'text-slate-400');
+                userSince.textContent = 'عضو مسجل';
+            }
+        } else {
+            userSince.textContent = 'عضو مسجل';
+        }
+
+        viewRegister.classList.add('hidden');
+        viewDashboard.classList.remove('hidden');
+        viewDashboard.classList.remove('view-anim');
+        void viewDashboard.offsetWidth;
+        viewDashboard.classList.add('view-anim');
+        window.scrollTo(0, 0);
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // Phone input behavior
+    // ════════════════════════════════════════════════════════════
+    phoneInput.addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        counter.textContent = `${this.value.length} / 11`;
+        const isValid = VALID_PHONE.test(this.value);
+        validCheck.classList.toggle('hidden', !isValid);
+        validCheck.classList.toggle('flex', isValid);
+        counter.classList.toggle('text-emerald-600', isValid);
+        counter.classList.toggle('text-slate-400', !isValid);
+
+        if (!errorMsg.classList.contains('hidden')) {
+            errorMsg.classList.add('hidden');
+            errorMsg.classList.remove('flex');
+            inputWrap.classList.remove('border-brand', 'bg-brand-light');
+            inputWrap.classList.add('border-slate-200');
+        }
+    });
+
+    phoneInput.addEventListener('keypress', function (e) {
+        if (!/[0-9]/.test(e.key) && !['Backspace', 'Tab'].includes(e.key)) e.preventDefault();
+    });
+
+    // ════════════════════════════════════════════════════════════
+    // Form submission → Register OR Login (auto-detected)
+    // ════════════════════════════════════════════════════════════
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const phone = phoneInput.value.trim();
+
+        // Validation
+        if (!VALID_PHONE.test(phone)) {
+            errorText.textContent = 'من فضلك اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 010/011/012/015)';
+            errorMsg.classList.remove('hidden');
+            errorMsg.classList.add('flex');
+            inputWrap.classList.remove('border-slate-200', 'animate-shake');
+            void inputWrap.offsetWidth;
+            inputWrap.classList.add('border-brand', 'bg-brand-light', 'animate-shake');
+            phoneInput.focus();
+            return;
+        }
+
+        if (!consentCheckbox.checked) {
+            showToast('يجب الموافقة على سياسة الخصوصية أولاً', 'warning');
+            consentCheckbox.focus();
+            return;
+        }
+
+        // Disable button
+        submitBtn.disabled = true;
+        btnText.textContent = 'جاري التحقق...';
+        btnArrow.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+
+        try {
+            // Try to insert. If duplicate, it means user already exists → login.
+            const { error } = await db
+                .from('registrations')
+                .insert([{ phone: phone }]);
+
+            let session;
+
+            if (error) {
+                // Check if duplicate error
+                const isDuplicate =
+                    error.code === '23505' ||
+                    (error.message && error.message.toLowerCase().includes('duplicate'));
+
+                if (isDuplicate) {
+                    // Existing user → LOGIN
+                    const existing = getSession();
+                    session = {
+                        phone: phone,
+                        registeredAt: (existing && existing.phone === phone && existing.registeredAt)
+                            ? existing.registeredAt
+                            : null,
+                        returning: true
+                    };
+                } else {
+                    // Real error
+                    throw error;
+                }
+            } else {
+                // New user → REGISTER
+                session = {
+                    phone: phone,
+                    registeredAt: new Date().toISOString(),
+                    returning: false
+                };
             }
 
-            if (!errorMsg.classList.contains('hidden')) {
-                errorMsg.classList.add('hidden');
-                inputBox.classList.remove('border-vodafone', 'bg-vodafone-light');
-                inputBox.classList.add('border-slate-200');
-            }
-        });
+            // Save session & show dashboard
+            saveSession(session);
+            showDashboard(session);
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const phone = phoneInput.value.trim();
-            const isValidEgyptianNumber = /^01[0125][0-9]{8}$/.test(phone);
+            showToast(
+                session.returning
+                    ? 'أهلاً بيك تاني! تم تسجيل دخولك بنجاح'
+                    : 'تم تسجيلك بنجاح في السحب!',
+                'success',
+                4200
+            );
 
-            if (!isValidEgyptianNumber) {
-                errorMsg.classList.remove('hidden');
-                inputBox.classList.remove('border-slate-200', 'animate-shake');
-                void inputBox.offsetWidth;
-                inputBox.classList.add('border-vodafone', 'bg-vodafone-light', 'animate-shake');
-                phoneInput.focus();
-                return;
-            }
+            // Reset form for next logout
+            submitBtn.disabled = false;
+            btnText.textContent = 'دخول / تسجيل';
+            btnArrow.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
 
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-90', 'cursor-not-allowed');
-            btnText.textContent = 'لحظة واحدة...';
-            btnArrow.classList.add('hidden');
-            btnSpinner.classList.remove('hidden');
+        } catch (err) {
+            console.error('Registration error:', err);
+            showToast('حصل خطأ في الاتصال. من فضلك حاول تاني.', 'error');
+            submitBtn.disabled = false;
+            btnText.textContent = 'دخول / تسجيل';
+            btnArrow.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+        }
+    });
 
-            setTimeout(() => {
-                console.log('Phone submitted:', phone);
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-90', 'cursor-not-allowed');
-                btnText.textContent = 'كمّل التسجيل';
-                btnArrow.classList.remove('hidden');
-                btnSpinner.classList.add('hidden');
-            }, 1000);
-        });
-    </script>
+    // ════════════════════════════════════════════════════════════
+    // Logout
+    // ════════════════════════════════════════════════════════════
+    logoutBtn.addEventListener('click', async function () {
+        const ok = await showConfirm();
+        if (!ok) return;
+
+        clearSession();
+
+        // Reset form
+        phoneInput.value = '';
+        counter.textContent = '0 / 11';
+        counter.classList.remove('text-emerald-600');
+        counter.classList.add('text-slate-400');
+        validCheck.classList.add('hidden');
+        validCheck.classList.remove('flex');
+        consentCheckbox.checked = false;
+        errorMsg.classList.add('hidden');
+        errorMsg.classList.remove('flex');
+        inputWrap.classList.remove('border-brand', 'bg-brand-light');
+        inputWrap.classList.add('border-slate-200');
+
+        showRegister();
+        showToast('تم تسجيل الخروج بنجاح', 'info');
+    });
+
+    // ════════════════════════════════════════════════════════════
+    // Auto-login on page load
+    // ════════════════════════════════════════════════════════════
+    (function init() {
+        const session = getSession();
+        if (session) {
+            showDashboard(session);
+        } else {
+            showRegister();
+        }
+    })();
+</script>
 
 </body>
 </html>
