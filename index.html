@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>لوحة المشارك — السحب على جوائز نقدية</title>
-    <meta name="description" content="سجّل رقمك للمشاركة في السحب على جوائز نقدية. تابع حالة مشاركتك من لوحة التحكم.">
+    <title>Cash Money</title>
+    <meta name="description" content="Cash Money — سجّل رقمك وادخل السحب على جوائز نقدية. التسجيل مجاني وسهل.">
     <meta name="theme-color" content="#172D43">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -102,15 +102,20 @@
     <header class="w-full px-4 sm:px-6 pt-5 pb-3">
         <div class="max-w-md mx-auto flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30 shrink-0">
                     <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
                         <path d="M7 6H5a2 2 0 0 0-2 2v1a3 3 0 0 0 3 3M17 6h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3"/>
                     </svg>
                 </div>
                 <div class="leading-tight">
-                    <p class="text-[10px] font-extrabold text-brand tracking-wider uppercase">سحب ترويجي</p>
-                    <p class="text-sm font-black text-slate-900">جوائز نقدية</p>
+                    <div class="flex items-center gap-1.5">
+                        <p class="text-sm font-black text-slate-900 tracking-tight whitespace-nowrap">Cash Money</p>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-label="حساب موثّق" role="img">
+                            <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+                        </svg>
+                    </div>
+                    <p class="text-[10px] font-extrabold text-brand tracking-wider mt-0.5">جوائز نقدية</p>
                 </div>
             </div>
         </div>
@@ -121,11 +126,11 @@
 
             <div class="text-center mt-2 sm:mt-4 reveal">
                 <h1 class="text-[1.65rem] leading-[1.2] sm:text-3xl font-black text-slate-900 tracking-tight">
-                    سجّل رقمك للمشاركة<br>
-                    في <span class="bg-gradient-to-l from-brand to-brand-dark bg-clip-text text-transparent">السحب على جوائز نقدية</span>
+                    اكتب رقمك وادخل السحب<br>
+                    على <span class="bg-gradient-to-l from-brand to-brand-dark bg-clip-text text-transparent">جوائز نقدية</span>
                 </h1>
                 <p class="mt-3 text-sm text-slate-500 font-semibold leading-relaxed max-w-xs mx-auto">
-                    طريقة التسجيل سهلة جدا كل اللي عليك تكتب رقم ، وتضغط على تسجيل.
+                    الموضوع بسيط — اكتب رقمك، اضغط تسجيل، وخلاص.
                 </p>
             </div>
 
@@ -147,14 +152,14 @@
                         </div>
                         <p id="errorMsg" class="hidden items-center gap-1.5 mt-2 text-xs text-red-600 font-bold" role="alert">
                             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                            <span id="errorText">من فضلك اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 010/011/012/015)</span>
+                            <span id="errorText">الرقم مش صح — لازم 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.</span>
                         </p>
                     </div>
 
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
                         <input type="checkbox" id="consent" required class="mt-1 w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand/30">
                         <label for="consent" class="text-[11px] text-slate-500 font-semibold leading-relaxed cursor-pointer">
-                            أوافق على الشروط والأحكام وسياسة الخصوصية.
+                            موافق على الشروط والأحكام وسياسة الخصوصية.
                         </label>
                     </div>
 
@@ -168,34 +173,29 @@
 
             <!-- STEPS -->
             <section class="mt-8 reveal" style="animation-delay: .15s">
-                <h3 class="text-center text-xs font-extrabold text-slate-400 tracking-wider mb-4">خطوتين وتبقى داخل السحب</h3>
+                <h3 class="text-center text-xs font-extrabold text-slate-400 tracking-wider mb-4">خطوتين وتكون معانا في السحب</h3>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                         <div class="w-9 h-9 rounded-xl bg-brand text-white text-sm font-black flex items-center justify-center mb-2.5">1</div>
-                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">سجّل رقمك</p>
-                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">سجل دخول برقم تلفونك.</p>
+                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">اكتب رقمك</p>
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">اكتب رقم تليفونك واضغط سجّل.</p>
                     </div>
                     <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
                         <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center mb-2.5">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24z"/></svg>
                         </div>
-                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">انتظر التواصل</p>
-                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">يُفضل أن يكون الرقم عليه واتساب لتسهيل التواصل.</p>
+                        <p class="text-[13px] font-extrabold text-slate-900 leading-snug mb-1">استنى مكالمتنا</p>
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed">ياريت الرقم يكون عليه واتساب عشان نكلمك بسهولة.</p>
                     </div>
                 </div>
             </section>
-
-            <!-- Clean, minimal participation reassurance -->
-            <!--<p class="mt-5 text-center text-[11px] leading-relaxed font-semibold text-slate-400">
-                يُستخدم رقم هاتفك للتواصل معك بخصوص المشاركة فقط.
-            </p>-->
 
         </div>
     </main>
 
     <footer class="w-full px-4 sm:px-6 py-6 mt-4">
         <div class="max-w-md mx-auto text-center">
-            <p class="text-[11px] font-bold text-slate-400">© جميع الحقوق محفوظة</p>
+            <p class="text-[11px] font-bold text-slate-400">© 2025 Cash Money — جميع الحقوق محفوظة</p>
         </div>
     </footer>
 </div>
@@ -208,15 +208,20 @@
     <header class="w-full px-4 sm:px-6 pt-5 pb-3 bg-white border-b border-slate-100">
         <div class="max-w-md mx-auto flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/30 shrink-0">
                     <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
                         <path d="M7 6H5a2 2 0 0 0-2 2v1a3 3 0 0 0 3 3M17 6h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3"/>
                     </svg>
                 </div>
                 <div class="leading-tight">
-                    <p class="text-[10px] font-extrabold text-brand tracking-wider uppercase">حسابي</p>
-                    <p class="text-sm font-black text-slate-900">لوحة المشارك</p>
+                    <div class="flex items-center gap-1.5">
+                        <p class="text-sm font-black text-slate-900 tracking-tight whitespace-nowrap">Cash Money</p>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-label="حساب موثّق" role="img">
+                            <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+                        </svg>
+                    </div>
+                    <p class="text-[10px] font-extrabold text-brand tracking-wider mt-0.5">حسابي</p>
                 </div>
             </div>
             <button id="logoutBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold transition active:scale-95">
@@ -236,11 +241,11 @@
                 <div class="absolute -top-10 -left-10 w-36 h-36 rounded-full bg-white/10"></div>
                 <div class="absolute -bottom-14 -right-10 w-44 h-44 rounded-full bg-white/5"></div>
                 <div class="relative">
-                    <p class="text-[11px] font-bold text-white/80 mb-1" id="greetingText">مرحبًا بك</p>
+                    <p class="text-[11px] font-bold text-white/80 mb-1" id="greetingText">أهلاً بيك</p>
                     <h2 class="text-[22px] font-black mb-3 tracking-wider" dir="ltr" id="userPhone">—</h2>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/10">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                        <span class="text-[11px] font-extrabold">عضو نشط في السحب</span>
+                        <span class="text-[11px] font-extrabold">معانا في السحب</span>
                     </div>
                 </div>
             </div>
@@ -254,14 +259,14 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-sm font-black text-slate-900">أنت مشارك في السحب</h3>
-                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">رقمك مسجل في قائمة المشاركين بنجاح</p>
+                        <h3 class="text-sm font-black text-slate-900">أنت معانا في السحب</h3>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">رقمك اتسجل بنجاح</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
-                        <p class="text-[10px] font-bold text-slate-400 mb-1">تاريخ المشاركة</p>
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">تاريخ التسجيل</p>
                         <p class="text-xs font-black text-slate-900" id="userSince">—</p>
                     </div>
                     <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
@@ -273,38 +278,38 @@
 
             <!-- Next Steps -->
             <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm premium-card reveal" style="animation-delay:.15s">
-                <h3 class="text-sm font-black text-slate-900 mb-3.5">إيه الخطوة الجاية؟</h3>
+                <h3 class="text-sm font-black text-slate-900 mb-3.5">الخطوة الجاية إيه؟</h3>
                 <div class="space-y-3">
                     <div class="flex items-start gap-3">
                         <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
-                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">خليك متابع رقمك على الواتساب — هنكلمك لو كنت من الفائزين.</p>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">خليك متابع الواتساب — لو كسبت هنكلمك عليه.</p>
                     </div>
                     <div class="flex items-start gap-3">
                         <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
-                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">احتفظ برقمك شغال عشان نقدر نوصلك في أي وقت.</p>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">سيب رقمك شغال عشان نعرف نوصلك.</p>
                     </div>
                     <div class="flex items-start gap-3">
                         <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
-                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">تقدر تزور الصفحة دي في أي وقت لمتابعة حالة مشاركتك.</p>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">تقدر تفتح الصفحة دي أي وقت تشوف فيها حالتك.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Account Info -->
             <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm premium-card reveal" style="animation-delay:.22s">
-                <h3 class="text-sm font-black text-slate-900 mb-3">معلومات الحساب</h3>
+                <h3 class="text-sm font-black text-slate-900 mb-3">بياناتك</h3>
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between py-2 border-b border-slate-50">
                         <span class="text-xs font-bold text-slate-500">رقم الموبايل</span>
                         <span class="text-xs font-black text-slate-900 tracking-wider" dir="ltr" id="accountPhone">—</span>
                     </div>
                     <div class="flex items-center justify-between py-2 border-b border-slate-50">
-                        <span class="text-xs font-bold text-slate-500">نوع العضوية</span>
-                        <span class="text-xs font-black text-slate-900">مشارك في السحب</span>
+                        <span class="text-xs font-bold text-slate-500">عضويتك</span>
+                        <span class="text-xs font-black text-slate-900">معانا في السحب</span>
                     </div>
                     <div class="flex items-center justify-between py-2">
-                        <span class="text-xs font-bold text-slate-500">طريقة التواصل</span>
-                        <span class="text-xs font-black text-slate-900">هاتف / واتساب</span>
+                        <span class="text-xs font-bold text-slate-500">نتواصل معاك</span>
+                        <span class="text-xs font-black text-slate-900">مكالمة أو واتساب</span>
                     </div>
                 </div>
             </div>
@@ -316,7 +321,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div>
-                        <p class="text-[11px] font-black text-amber-900 mb-1">تنبيه مهم</p>
+                        <p class="text-[11px] font-black text-amber-900 mb-1">خد بالك</p>
                         <p class="text-[11px] font-semibold text-amber-800 leading-relaxed">إحنا مش هنطلب منك أي بيانات بنكية أو كلمات مرور في أي وقت. لو حد طلب منك حاجة زي كده، يبقى مش من عندنا.</p>
                     </div>
                 </div>
@@ -327,7 +332,7 @@
 
     <footer class="w-full px-4 sm:px-6 py-6">
         <div class="max-w-md mx-auto text-center">
-            <p class="text-[11px] font-bold text-slate-400">© جميع الحقوق محفوظة</p>
+            <p class="text-[11px] font-bold text-slate-400">© 2025 Cash Money — جميع الحقوق محفوظة</p>
         </div>
     </footer>
 </div>
@@ -344,7 +349,7 @@
             </svg>
         </div>
         <h3 class="text-base font-black text-slate-900 mb-1.5">تسجيل الخروج</h3>
-        <p class="text-sm text-slate-500 font-semibold leading-relaxed mb-5">هل أنت متأكد إنك عايز تسجل خروج من حسابك؟</p>
+        <p class="text-sm text-slate-500 font-semibold leading-relaxed mb-5">متأكد إنك عايز تخرج من حسابك؟</p>
         <div class="flex gap-2.5">
             <button type="button" data-confirm-cancel class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-extrabold transition active:scale-[0.97]">إلغاء</button>
             <button type="button" data-confirm-ok class="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-extrabold transition active:scale-[0.97]">تسجيل الخروج</button>
@@ -499,7 +504,7 @@
     function showDashboard(session) {
         const isReturning = session.returning === true;
 
-        greetingText.textContent = isReturning ? 'أهلاً بيك تاني' : 'مرحبًا بك';
+        greetingText.textContent = isReturning ? 'أهلاً بيك تاني' : 'أهلاً بيك';
         userPhone.textContent = session.phone;
         accountPhone.textContent = session.phone;
 
@@ -555,7 +560,7 @@
 
         // Validation
         if (!VALID_PHONE.test(phone)) {
-            errorText.textContent = 'من فضلك اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 010/011/012/015)';
+            errorText.textContent = 'الرقم مش صح — لازم 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.';
             errorMsg.classList.remove('hidden');
             errorMsg.classList.add('flex');
             inputWrap.classList.remove('border-slate-200', 'animate-shake');
@@ -566,7 +571,7 @@
         }
 
         if (!consentCheckbox.checked) {
-            showToast('يرجى الموافقة على الشروط والأحكام وسياسة الخصوصية.', 'warning');
+            showToast('لازم توافق على الشروط الأول.', 'warning');
             consentCheckbox.focus();
             return;
         }
@@ -620,8 +625,8 @@
 
             showToast(
                 session.returning
-                    ? 'أهلاً بيك تاني! تم تسجيل دخولك بنجاح'
-                    : 'تم تسجيلك بنجاح في السحب!',
+                    ? 'أهلاً بيك تاني! دخلت على حسابك.'
+                    : 'تمام! رقمك اتسجل في السحب.',
                 'success',
                 4200
             );
@@ -634,7 +639,7 @@
 
         } catch (err) {
             console.error('Registration error:', err);
-            showToast('حصل خطأ في الاتصال. من فضلك حاول تاني.', 'error');
+            showToast('في مشكلة في الاتصال. جرب تاني.', 'error');
             submitBtn.disabled = false;
             btnText.textContent = 'دخول / تسجيل';
             btnArrow.classList.remove('hidden');
@@ -665,7 +670,7 @@
         inputWrap.classList.add('border-slate-200');
 
         showRegister();
-        showToast('تم تسجيل الخروج بنجاح', 'info');
+        showToast('خرجت من حسابك.', 'info');
     });
 
     // ════════════════════════════════════════════════════════════
