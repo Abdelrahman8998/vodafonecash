@@ -173,6 +173,7 @@
      ═══════════════════════════════════════════════════════════ -->
 <div id="view-dashboard" class="hidden min-h-screen flex flex-col bg-slate-50 view-anim">
 
+    <!-- Header: من غير أي زرار خروج -->
     <header class="w-full px-4 sm:px-6 pt-5 pb-3 bg-white border-b border-slate-100">
         <div class="max-w-md mx-auto flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -192,12 +193,6 @@
                     <p class="text-[10px] font-extrabold text-brand tracking-wider mt-0.5">حسابي</p>
                 </div>
             </div>
-            <button id="logoutBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold transition active:scale-95">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                خروج
-            </button>
         </div>
     </header>
 
@@ -341,6 +336,16 @@
                         <p class="text-[11px] font-semibold text-amber-800 leading-relaxed">إحنا مش هنطلب منك أي بيانات بنكية أو كلمات مرور في أي وقت. لو حد طلب منك حاجة زي كده، يبقى مش من عندنا.</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- ═══ زرار تسجيل الخروج — في الآخر خالص ═══ -->
+            <div class="pt-4 pb-2 reveal" style="animation-delay:.32s">
+                <button id="logoutBtn" type="button" class="w-full flex items-center justify-center gap-2 py-3 text-slate-400 hover:text-red-500 transition-colors text-xs font-bold">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    تسجيل الخروج
+                </button>
             </div>
 
         </div>
