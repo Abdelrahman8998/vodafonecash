@@ -1,1 +1,908 @@
-صلي على النبي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Cash Money — منصة المسابقات</title>
+    <meta name="theme-color" content="#172D43">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        brand: { DEFAULT: '#16877B', dark: '#172D43', light: '#EAF5F3' },
+                        navy: '#172D43',
+                        gold: '#C6A45B'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #F4F7F9;
+        }
+        .premium-card { box-shadow: 0 10px 30px rgba(23, 45, 67, 0.05); }
+        input[type="tel"]::-webkit-inner-spin-button, input[type="tel"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        @keyframes viewFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .view-anim { animation: viewFade 0.3s ease-out both; }
+        .modal-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+        .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+        .modal-box { transform: scale(0.95); transition: transform 0.2s ease; }
+        .modal-backdrop.open .modal-box { transform: scale(1); }
+    </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen flex flex-col">
+
+<!-- Toast Container -->
+<div id="toastStack" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-[350px] z-[200] flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW 1: واجهة التسجيل فقط
+     ═══════════════════════════════════════════════════════════ -->
+<div id="view-register" class="min-h-screen flex flex-col justify-center px-4 py-8 view-anim">
+    <div class="max-w-md w-full mx-auto">
+        <div class="flex flex-col items-center text-center mb-7">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/25 mb-3 text-white">
+                <i data-lucide="trophy" class="w-7 h-7 stroke-[2.2]"></i>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <h1 class="text-xl font-black text-slate-900">Cash Money</h1>
+                <i data-lucide="badge-check" class="w-5 h-5 text-[#1D9BF0] fill-[#1D9BF0]/10"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-500 mt-1">سجّل برقم موبايلك وشارك في المسابقات مجاناً</p>
+        </div>
+
+        <form id="regForm" class="bg-white rounded-3xl border border-slate-100 p-6 space-y-4 premium-card" novalidate>
+            <div>
+                <label for="phone" class="block text-xs font-extrabold text-slate-700 mb-2">رقم الموبايل (واتساب)</label>
+                <div id="inputWrap" class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-slate-200 focus-within:border-brand focus-within:bg-white transition-all" dir="ltr">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-slate-400 ml-3.5 shrink-0"></i>
+                    <input type="tel" id="phone" maxlength="11" inputmode="numeric" placeholder="010 XXXX XXXX" required class="w-full bg-transparent text-center text-lg font-black tracking-widest py-3.5 px-3 text-slate-900 focus:outline-none">
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400 font-semibold">أدخل 11 رقم يبدأ بـ 010 / 011 / 012 / 015</span>
+                    <span id="counter" class="font-bold text-slate-400" dir="ltr">0 / 11</span>
+                </div>
+                <p id="errorMsg" class="hidden items-center gap-1 mt-1.5 text-xs text-red-600 font-bold">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>الرقم غير صحيح، تأكد من كتابة 11 رقم.</span>
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <input type="checkbox" id="consent" checked class="w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand">
+                <label for="consent" class="text-[11px] text-slate-600 font-bold cursor-pointer">أوافق على شروط الاشتراك في المسابقات</label>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-brand hover:bg-brand-dark text-white font-extrabold text-sm py-4 rounded-2xl shadow-lg shadow-brand/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <span id="btnText">دخول / تسجيل حساب جديد</span>
+                <i id="btnArrow" data-lucide="arrow-left" class="w-4 h-4"></i>
+                <i id="btnSpinner" data-lucide="loader-2" class="hidden animate-spin w-4 h-4"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW 2: واجهة المستخدم الداخلية + لوحة التحكم
+     ═══════════════════════════════════════════════════════════ -->
+<div id="view-dashboard" class="hidden min-h-screen flex flex-col view-anim">
+
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3">
+        <div class="max-w-2xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center text-white shadow">
+                    <i data-lucide="trophy" class="w-4 h-4 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1">
+                        <p class="text-sm font-black text-slate-900 leading-none">Cash Money</p>
+                        <i data-lucide="badge-check" class="w-3.5 h-3.5 text-[#1D9BF0]"></i>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 mt-1" dir="ltr" id="headerPhone">—</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="adminToggleBtn" class="hidden px-3 py-2 rounded-xl bg-navy text-white text-xs font-extrabold items-center gap-1.5 shadow-sm hover:bg-slate-800 transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-brand"></i>
+                    <span id="adminBtnLabel">لوحة الإدارة</span>
+                </button>
+                <button id="logoutBtn" class="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition" title="تسجيل الخروج">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- User Navigation Tabs -->
+    <div id="userTabsBar" class="bg-white border-b border-slate-100 px-4">
+        <div class="max-w-2xl mx-auto flex gap-6">
+            <button data-tab="contests" class="tab-btn py-3 text-xs font-black border-b-2 border-brand text-brand transition flex items-center gap-1.5">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span>المسابقات المتاحة</span>
+            </button>
+            <button data-tab="account" class="tab-btn py-3 text-xs font-extrabold border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition flex items-center gap-1.5">
+                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                <span>حسابي والإحالات</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-5">
+        <div class="max-w-2xl mx-auto">
+
+            <!-- TAB 1: المسابقات -->
+            <div id="tab-contests" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-black text-slate-900">المسابقات الحالية</h2>
+                    <button onclick="loadContests()" class="text-xs font-bold text-brand hover:underline flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>تحديث</span>
+                    </button>
+                </div>
+
+                <div id="contestsContainer" class="space-y-4">
+                    <div class="text-center py-12 text-xs font-bold text-slate-400">جاري تحميل المسابقات...</div>
+                </div>
+            </div>
+
+            <!-- TAB 2: حسابي والإحالات -->
+            <div id="tab-account" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-100 p-5 premium-card">
+                    <h3 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="user" class="w-4 h-4 text-brand"></i>
+                        <span>بيانات حسابك</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                            <p class="text-[11px] font-bold text-slate-400">رقم الهاتف</p>
+                            <p class="text-sm font-black text-slate-900 mt-1" dir="ltr" id="accPhone">—</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                            <p class="text-[11px] font-bold text-slate-400">إحالاتك الناجحة</p>
+                            <p class="text-sm font-black text-brand mt-1" id="accRefCount">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-100 p-5 premium-card">
+                    <h3 class="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
+                        <i data-lucide="share-2" class="w-4 h-4 text-brand"></i>
+                        <span>رابط الدعوة الخاص بك</span>
+                    </h3>
+                    <p class="text-xs font-semibold text-slate-500 mb-3">شارك الرابط مع أصدقائك لتسجيلهم في المنصة</p>
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <input type="text" id="refUrlInput" readonly class="w-full bg-transparent text-xs font-bold text-slate-700 focus:outline-none" dir="ltr">
+                        <button id="copyRefBtn" class="px-3.5 py-2 rounded-lg bg-brand text-white text-xs font-extrabold shrink-0 hover:bg-brand-dark transition flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>نسخ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 ADMIN PANEL: لوحة تحكم المسابقات + المستخدمين
+                 ═══════════════════════════════════════════════════════════ -->
+            <div id="tab-admin" class="hidden space-y-4">
+                <!-- Admin Header Card -->
+                <div class="flex items-center justify-between bg-navy text-white p-4 rounded-2xl shadow">
+                    <div>
+                        <h2 class="text-sm font-black flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand"></i>
+                            <span>لوحة الإدارة</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-300 mt-0.5">التحكم في المسابقات ومتابعة المستخدمين</p>
+                    </div>
+                    <button onclick="openAddContestModal()" class="px-3.5 py-2.5 rounded-xl bg-brand hover:bg-teal-600 text-white text-xs font-extrabold transition shadow flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>مسابقة جديدة</span>
+                    </button>
+                </div>
+
+                <!-- Admin Sub-Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200">
+                    <button id="adminSubContestsBtn" onclick="switchAdminSubTab('contests')" class="py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                        <span>المسابقات</span>
+                    </button>
+                    <button id="adminSubUsersBtn" onclick="switchAdminSubTab('users')" class="py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>المستخدمين (<span id="totalUsersBadge">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Sub-View A: قائمة المسابقات للأدمن -->
+                <div id="adminContestsView" class="space-y-4">
+                    <div id="adminContestsList" class="space-y-4"></div>
+                </div>
+
+                <!-- Sub-View B: قائمة المستخدمين في الموقع -->
+                <div id="adminUsersView" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <input type="text" id="userSearchInput" oninput="filterAdminUsers()" placeholder="ابحث برقم الهاتف أو كود الإحالة..." class="w-full bg-transparent text-xs font-bold focus:outline-none">
+                        <button onclick="loadAllUsers()" class="text-xs font-extrabold text-brand px-2 py-1 rounded-lg hover:bg-brand-light">تحديث</button>
+                    </div>
+
+                    <div id="adminUsersList" class="space-y-2">
+                        <p class="text-center text-xs font-bold text-slate-400 py-8">جاري تحميل المستخدمين...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL 1: إضافة مسابقة جديدة (للأدمن)
+     ═══════════════════════════════════════════════════════════ -->
+<div id="addContestModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <i data-lucide="plus-square" class="w-5 h-5 text-brand"></i>
+                <span>إضافة مسابقة مجانية جديدة</span>
+            </h3>
+            <button onclick="closeModal('addContestModal')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المسابقة</label>
+                <input type="text" id="newTitle" placeholder="مثال: سحب الآيفون الأسبوعي" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-brand">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الجائزة</label>
+                <input type="text" id="newPrize" placeholder="مثال: iPhone 16 Pro Max" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-brand">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">مدة المسابقة (بالساعات)</label>
+                <input type="number" id="newHours" value="24" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-brand">
+            </div>
+        </div>
+        <div class="flex gap-2 mt-5">
+            <button onclick="closeModal('addContestModal')" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">إلغاء</button>
+            <button onclick="createContest()" class="flex-1 py-3 rounded-xl bg-brand text-white text-xs font-extrabold hover:bg-brand-dark transition">نشر المسابقة</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL 2: إدارة المشتركين واختيار الفائز (للأدمن)
+     ═══════════════════════════════════════════════════════════ -->
+<div id="participantsModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-sm font-black text-slate-900" id="partModalTitle">المشاركون في المسابقة</h3>
+                <p class="text-[11px] font-bold text-slate-400">اختر الفائز بضغطة زر واحدة</p>
+            </div>
+            <button onclick="closeModal('participantsModal')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div id="participantsList" class="flex-1 overflow-y-auto py-3 space-y-2"></div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PHONE = '01070817647';
+
+    const SUPABASE_URL = 'https://dfisixrmxfbabxsxpacy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_30n7Lo_LfMxIfxcFdBLVcQ_eWUkCw52';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SESSION_KEY = 'vf_session_v2';
+    const PENDING_REF_KEY = 'cm_pending_ref';
+    const VALID_PHONE = /^01[0125][0-9]{8}$/;
+
+    let currentUser = null;
+    let timerInterval = null;
+    let isAdminView = false;
+    let allSiteUsers = [];
+
+    function refreshIcons() {
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(msg, type = 'info') {
+        const styles = {
+            success: { bg: 'bg-emerald-600 text-white', icon: 'check-circle-2' },
+            error:   { bg: 'bg-red-600 text-white',     icon: 'x-circle' },
+            info:    { bg: 'bg-navy text-white',        icon: 'info' }
+        };
+        const st = styles[type] || styles.info;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-extrabold shadow-lg ${st.bg}`;
+        el.innerHTML = `<i data-lucide="${st.icon}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+        document.getElementById('toastStack').appendChild(el);
+        refreshIcons();
+        setTimeout(() => el.remove(), 3500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function getSession() {
+        try {
+            const s = JSON.parse(localStorage.getItem(SESSION_KEY));
+            return (s && VALID_PHONE.test(s.phone)) ? s : null;
+        } catch { return null; }
+    }
+    function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+
+    const phoneInput = document.getElementById('phone');
+    const counter = document.getElementById('counter');
+    phoneInput.addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        counter.textContent = `${this.value.length} / 11`;
+        const err = document.getElementById('errorMsg');
+        err.classList.add('hidden');
+        err.classList.remove('flex');
+    });
+
+    document.getElementById('regForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const phone = phoneInput.value.trim();
+        if (!VALID_PHONE.test(phone)) {
+            const err = document.getElementById('errorMsg');
+            err.classList.remove('hidden');
+            err.classList.add('flex');
+            return;
+        }
+        if (!document.getElementById('consent').checked) {
+            showToast('يرجى الموافقة على الشروط أولاً', 'error');
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        document.getElementById('btnArrow').classList.add('hidden');
+        document.getElementById('btnSpinner').classList.remove('hidden');
+
+        try {
+            const pendingRef = localStorage.getItem(PENDING_REF_KEY);
+            const { data, error } = await db.rpc('register_or_login', {
+                p_phone: phone,
+                p_referred_by: pendingRef || null
+            });
+            if (error) throw error;
+            const row = Array.isArray(data) ? data[0] : data;
+            if (row && row.is_new) localStorage.removeItem(PENDING_REF_KEY);
+
+            const session = {
+                phone,
+                referralCode: row?.referral_code || null,
+                registeredAt: row?.created_at || new Date().toISOString()
+            };
+            saveSession(session);
+            enterApp(session);
+        } catch (err) {
+            console.error(err);
+            showToast('حدث خطأ في الاتصال، حاول مرة أخرى', 'error');
+        } finally {
+            btn.disabled = false;
+            document.getElementById('btnArrow').classList.remove('hidden');
+            document.getElementById('btnSpinner').classList.add('hidden');
+        }
+    });
+
+    function enterApp(session) {
+        currentUser = session;
+        document.getElementById('view-register').classList.add('hidden');
+        document.getElementById('view-dashboard').classList.remove('hidden');
+
+        document.getElementById('headerPhone').textContent = session.phone;
+        document.getElementById('accPhone').textContent = session.phone;
+
+        if (session.referralCode) {
+            const base = window.location.href.split('?')[0];
+            document.getElementById('refUrlInput').value = `${base}?ref=${session.referralCode}`;
+            loadRefStats(session.referralCode);
+        }
+
+        const adminBtn = document.getElementById('adminToggleBtn');
+        if (session.phone === ADMIN_PHONE) {
+            adminBtn.classList.remove('hidden');
+            adminBtn.classList.add('flex');
+        } else {
+            adminBtn.classList.add('hidden');
+        }
+
+        refreshIcons();
+        loadContests();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-brand', 'text-brand');
+                b.classList.add('border-transparent', 'text-slate-400');
+            });
+            btn.classList.add('border-brand', 'text-brand');
+            btn.classList.remove('border-transparent', 'text-slate-400');
+
+            const target = btn.dataset.tab;
+            document.getElementById('tab-contests').classList.toggle('hidden', target !== 'contests');
+            document.getElementById('tab-account').classList.toggle('hidden', target !== 'account');
+            document.getElementById('tab-admin').classList.add('hidden');
+            isAdminView = false;
+        });
+    });
+
+    document.getElementById('adminToggleBtn').addEventListener('click', () => {
+        isAdminView = !isAdminView;
+        const label = document.getElementById('adminBtnLabel');
+        if (isAdminView) {
+            label.textContent = 'العودة للمسابقات';
+            document.getElementById('userTabsBar').classList.add('hidden');
+            document.getElementById('tab-contests').classList.add('hidden');
+            document.getElementById('tab-account').classList.add('hidden');
+            document.getElementById('tab-admin').classList.remove('hidden');
+            loadAdminContests();
+            loadAllUsers();
+        } else {
+            label.textContent = 'لوحة الإدارة';
+            document.getElementById('userTabsBar').classList.remove('hidden');
+            document.getElementById('tab-admin').classList.add('hidden');
+            document.getElementById('tab-contests').classList.remove('hidden');
+            loadContests();
+        }
+    });
+
+    // التبديل بين المسابقات والمستخدمين جوه لوحة الإدارة
+    function switchAdminSubTab(tab) {
+        const cBtn = document.getElementById('adminSubContestsBtn');
+        const uBtn = document.getElementById('adminSubUsersBtn');
+        const cView = document.getElementById('adminContestsView');
+        const uView = document.getElementById('adminUsersView');
+
+        if (tab === 'contests') {
+            cBtn.className = 'py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            uBtn.className = 'py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            cView.classList.remove('hidden');
+            uView.classList.add('hidden');
+            loadAdminContests();
+        } else {
+            uBtn.className = 'py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            cBtn.className = 'py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            uView.classList.remove('hidden');
+            cView.classList.add('hidden');
+            loadAllUsers();
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY);
+        currentUser = null;
+        clearInterval(timerInterval);
+        document.getElementById('view-dashboard').classList.add('hidden');
+        document.getElementById('view-register').classList.remove('hidden');
+    });
+
+    document.getElementById('copyRefBtn').addEventListener('click', () => {
+        const input = document.getElementById('refUrlInput');
+        input.select();
+        navigator.clipboard.writeText(input.value);
+        showToast('تم نسخ رابط الدعوة بنجاح', 'success');
+    });
+
+    async function loadRefStats(code) {
+        try {
+            const { data } = await db.rpc('get_referral_stats', { p_referral_code: code });
+            if (data && data.length > 0) {
+                document.getElementById('accRefCount').textContent = data[0].total_count || 0;
+            }
+        } catch {}
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // نظام المسابقات (للمستخدم)
+    // ════════════════════════════════════════════════════════════
+    async function loadContests() {
+        const container = document.getElementById('contestsContainer');
+        try {
+            const { data: contests, error } = await db
+                .from('contests')
+                .select('*, contest_entries(user_phone, status)')
+                .order('created_at', { ascending: false });
+
+            if (error) throw error;
+
+            if (!contests || contests.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا توجد مسابقات متاحة حالياً.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            contests.forEach(c => {
+                const entries = c.contest_entries || [];
+                const totalParticipants = entries.length;
+                const myEntry = entries.find(e => e.user_phone === currentUser.phone);
+                const isWinner = c.winner_phone === currentUser.phone;
+
+                let actionHtml = '';
+                if (c.winner_phone) {
+                    const maskedWinner = c.winner_phone.slice(0, 3) + '****' + c.winner_phone.slice(-3);
+                    actionHtml = `
+                        <div class="p-3.5 rounded-xl ${isWinner ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-900'} flex items-center justify-center gap-2">
+                            <i data-lucide="crown" class="w-4 h-4 shrink-0"></i>
+                            <p class="text-xs font-black">${isWinner ? 'مبروك! أنت الفائز في هذه المسابقة!' : 'تم إعلان الفائز: ' + maskedWinner}</p>
+                        </div>
+                    `;
+                } else if (myEntry) {
+                    actionHtml = `
+                        <div class="w-full py-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-black flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>أنت مشترك في السحب بنجاح</span>
+                        </div>
+                    `;
+                } else if (c.status === 'paused') {
+                    actionHtml = `
+                        <button disabled class="w-full py-3.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-extrabold cursor-not-allowed flex items-center justify-center gap-2">
+                            <i data-lucide="pause-circle" class="w-4 h-4"></i>
+                            <span>المسابقة متوقفة مؤقتاً</span>
+                        </button>
+                    `;
+                } else {
+                    actionHtml = `
+                        <button onclick="joinContestFree('${c.id}', this)" class="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-extrabold shadow-md shadow-brand/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i data-lucide="ticket" class="w-4 h-4"></i>
+                            <span>اشترك في المسابقة مجاناً</span>
+                        </button>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl border border-slate-100 p-5 premium-card space-y-4';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${c.winner_phone ? 'bg-slate-100 text-slate-600' : (c.status === 'paused' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}">
+                                <span class="w-1.5 h-1.5 rounded-full ${c.winner_phone ? 'bg-slate-400' : (c.status === 'paused' ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse')}"></span>
+                                ${c.winner_phone ? 'منتهية' : (c.status === 'paused' ? 'متوقفة مؤقتاً' : 'سحب جاري • مجاني')}
+                            </span>
+                            <h3 class="text-base font-black text-slate-900 pt-0.5">${c.title}</h3>
+                            <p class="text-xs font-extrabold text-brand flex items-center gap-1.5">
+                                <i data-lucide="gift" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>الجائزة: ${c.prize_name}</span>
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl px-3.5 py-2 text-center shrink-0">
+                            <p class="text-[10px] font-bold text-slate-400 flex items-center justify-center gap-1">
+                                <i data-lucide="users" class="w-3 h-3"></i>
+                                <span>المشتركين</span>
+                            </p>
+                            <p class="text-base font-black text-navy mt-0.5">${totalParticipants}</p>
+                        </div>
+                    </div>
+
+                    ${!c.winner_phone ? `
+                    <div class="bg-slate-50 rounded-2xl px-3.5 py-3 flex items-center justify-between border border-slate-100">
+                        <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                            <span>الوقت المتبقي:</span>
+                        </span>
+                        <span class="contest-timer text-xs font-black text-navy tracking-wider" dir="ltr" data-end="${c.end_time}" data-paused="${c.status === 'paused'}">--:--:--</span>
+                    </div>` : ''}
+
+                    ${actionHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            refreshIcons();
+            startTimers();
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = `<div class="text-center py-8 text-xs font-bold text-red-500">حدث خطأ أثناء تحميل المسابقات.</div>`;
+        }
+    }
+
+    async function joinContestFree(contestId, btnEl) {
+        if (btnEl) btnEl.disabled = true;
+        try {
+            const { error } = await db.from('contest_entries').insert({
+                contest_id: contestId,
+                user_phone: currentUser.phone,
+                transaction_ref: 'FREE',
+                status: 'approved'
+            });
+            if (error) throw error;
+            showToast('تم اشتراكك في المسابقة مجاناً بنجاح!', 'success');
+            loadContests();
+        } catch (err) {
+            console.error(err);
+            showToast('أنت مشترك بالفعل في هذه المسابقة', 'info');
+            if (btnEl) btnEl.disabled = false;
+        }
+    }
+
+    function startTimers() {
+        clearInterval(timerInterval);
+        const update = () => {
+            document.querySelectorAll('.contest-timer').forEach(el => {
+                if (el.dataset.paused === 'true') {
+                    el.textContent = 'متوقف مؤقتاً';
+                    return;
+                }
+                const diff = new Date(el.dataset.end).getTime() - Date.now();
+                if (diff <= 0) {
+                    el.textContent = 'انتهى الوقت';
+                    return;
+                }
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                el.textContent = `${String(h).padStart(2, '0')}س : ${String(m).padStart(2, '0')}د : ${String(s).padStart(2, '0')}ث`;
+            });
+        };
+        update();
+        timerInterval = setInterval(update, 1000);
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // لوحة تحكم الأدمن: جلب وعرض كل المستخدمين في الموقع
+    // ════════════════════════════════════════════════════════════
+    async function loadAllUsers() {
+        const listEl = document.getElementById('adminUsersList');
+        try {
+            // محاولة الجلب عبر دالة RPC أولاً، ولو مش موجودة يجرب الجدول مباشرة
+            let { data, error } = await db.rpc('get_all_users');
+            if (error) {
+                const fallback = await db.from('users').select('*').order('created_at', { ascending: false });
+                data = fallback.data;
+                error = fallback.error;
+            }
+            if (error) throw error;
+
+            allSiteUsers = data || [];
+            document.getElementById('totalUsersBadge').textContent = allSiteUsers.length;
+            renderAdminUsers(allSiteUsers);
+        } catch (err) {
+            console.error(err);
+            listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-red-500 border border-slate-100">تأكد من تشغيل كود SQL الخاص بدالة get_all_users في Supabase.</div>`;
+        }
+    }
+
+    function filterAdminUsers() {
+        const q = document.getElementById('userSearchInput').value.trim().toLowerCase();
+        if (!q) {
+            renderAdminUsers(allSiteUsers);
+            return;
+        }
+        const filtered = allSiteUsers.filter(u =>
+            (u.phone && u.phone.includes(q)) ||
+            (u.referral_code && u.referral_code.toLowerCase().includes(q))
+        );
+        renderAdminUsers(filtered);
+    }
+
+    function renderAdminUsers(users) {
+        const listEl = document.getElementById('adminUsersList');
+        if (!users || users.length === 0) {
+            listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا يوجد مستخدمين مطابقين.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = '';
+        users.forEach((u, idx) => {
+            const dateStr = u.created_at
+                ? new Date(u.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+                : '—';
+
+            const row = document.createElement('div');
+            row.className = 'bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between shadow-sm';
+            row.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-black text-xs shrink-0">
+                        ${idx + 1}
+                    </div>
+                    <div>
+                        <p class="text-xs font-black text-slate-900 tracking-wider" dir="ltr">${u.phone || '—'}</p>
+                        <p class="text-[10px] font-bold text-slate-400 mt-0.5">تاريخ التسجيل: ${dateStr}</p>
+                    </div>
+                </div>
+                <div class="text-left">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-black text-navy" dir="ltr">${u.referral_code || '—'}</span>
+                    ${u.referred_by ? `<p class="text-[9px] font-bold text-brand mt-1">مدعو بواسطة: ${u.referred_by}</p>` : ''}
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // لوحة تحكم الأدمن: المسابقات
+    // ════════════════════════════════════════════════════════════
+    function openAddContestModal() { openModal('addContestModal'); }
+
+    async function createContest() {
+        const title = document.getElementById('newTitle').value.trim();
+        const prize_name = document.getElementById('newPrize').value.trim();
+        const hours = Number(document.getElementById('newHours').value) || 24;
+
+        if (!title || !prize_name) {
+            showToast('اكتب عنوان المسابقة والجائزة', 'error');
+            return;
+        }
+
+        const end_time = new Date(Date.now() + hours * 3600000).toISOString();
+
+        try {
+            const { error } = await db.from('contests').insert({
+                title, prize_name, entry_fee: 0, end_time, status: 'active'
+            });
+            if (error) throw error;
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newPrize').value = '';
+            closeModal('addContestModal');
+            showToast('تم نشر المسابقة بنجاح', 'success');
+            loadAdminContests();
+        } catch (err) {
+            console.error(err);
+            showToast('حدث خطأ أثناء الإضافة', 'error');
+        }
+    }
+
+    async function loadAdminContests() {
+        const container = document.getElementById('adminContestsList');
+        container.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-6">جاري التحميل...</p>';
+
+        const { data: contests, error } = await db
+            .from('contests')
+            .select('*, contest_entries(*)')
+            .order('created_at', { ascending: false });
+
+        if (error || !contests) return;
+
+        if (contests.length === 0) {
+            container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا توجد مسابقات حالياً، اضغط "مسابقة جديدة" للبدء.</div>';
+            return;
+        }
+
+        container.innerHTML = '';
+        contests.forEach(c => {
+            const count = (c.contest_entries || []).length;
+            const isPaused = c.status === 'paused';
+
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm';
+            card.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h4 class="text-sm font-black text-slate-900">${c.title}</h4>
+                        <p class="text-xs font-bold text-brand mt-0.5 flex items-center gap-1">
+                            <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                            <span>${c.prize_name}</span>
+                        </p>
+                        ${c.winner_phone ? `
+                        <p class="text-xs font-black text-emerald-600 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                            <span>الفائز: ${c.winner_phone}</span>
+                        </p>` : ''}
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black text-navy flex items-center gap-1">
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-brand"></i>
+                        <span>${count}</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-100">
+                    <button onclick="openParticipantsModal('${c.id}', '${c.title}')" class="py-2.5 rounded-xl bg-brand/10 text-brand text-xs font-extrabold hover:bg-brand hover:text-white transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>المشتركين (${count})</span>
+                    </button>
+                    <button onclick="togglePauseContest('${c.id}', '${c.status}')" class="py-2.5 rounded-xl bg-amber-50 text-amber-700 text-xs font-extrabold hover:bg-amber-100 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="${isPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>
+                        <span>${isPaused ? 'استئناف' : 'إيقاف الوقت'}</span>
+                    </button>
+                    <button onclick="deleteContest('${c.id}')" class="py-2.5 rounded-xl bg-red-50 text-red-600 text-xs font-extrabold hover:bg-red-100 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>حذف</span>
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        refreshIcons();
+    }
+
+    async function togglePauseContest(id, currentStatus) {
+        const newStatus = currentStatus === 'paused' ? 'active' : 'paused';
+        await db.from('contests').update({ status: newStatus }).eq('id', id);
+        showToast(newStatus === 'paused' ? 'تم إيقاف وقت المسابقة' : 'تم استئناف المسابقة', 'info');
+        loadAdminContests();
+    }
+
+    async function deleteContest(id) {
+        if (!confirm('متأكد إنك عايز تحذف المسابقة نهائياً؟')) return;
+        await db.from('contests').delete().eq('id', id);
+        showToast('تم حذف المسابقة', 'success');
+        loadAdminContests();
+    }
+
+    async function openParticipantsModal(contestId, title) {
+        document.getElementById('partModalTitle').textContent = title;
+        const listEl = document.getElementById('participantsList');
+        listEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-6">جاري جلب المشتركين...</p>';
+        openModal('participantsModal');
+
+        const { data: contest } = await db.from('contests').select('winner_phone').eq('id', contestId).single();
+        const { data: entries } = await db.from('contest_entries').select('*').eq('contest_id', contestId).order('created_at', { ascending: false });
+
+        if (!entries || entries.length === 0) {
+            listEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-8">مفيش حد اشترك في المسابقة دي لسه.</p>';
+            return;
+        }
+
+        listEl.innerHTML = '';
+        entries.forEach(entry => {
+            const isWinner = contest && contest.winner_phone === entry.user_phone;
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between p-3 rounded-2xl border ${isWinner ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-100'}`;
+            row.innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-xs font-black text-slate-900 tracking-wider" dir="ltr">${entry.user_phone}</p>
+                </div>
+                ${isWinner
+                    ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center gap-1"><i data-lucide="crown" class="w-3.5 h-3.5"></i> الفائز</span>`
+                    : `<button onclick="setContestWinner('${contestId}', '${entry.user_phone}')" class="px-3 py-1.5 rounded-xl bg-navy hover:bg-brand text-white text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                        <span>تتويج كفائز</span>
+                       </button>`
+                }
+            `;
+            listEl.appendChild(row);
+        });
+        refreshIcons();
+    }
+
+    async function setContestWinner(contestId, winnerPhone) {
+        if (!confirm(`تأكيد فوز الرقم ${winnerPhone} بهذه المسابقة؟`)) return;
+        const { error } = await db.from('contests').update({
+            winner_phone: winnerPhone,
+            status: 'ended'
+        }).eq('id', contestId);
+
+        if (!error) {
+            showToast(`تم تتويج ${winnerPhone} فائزاً بالمسابقة!`, 'success');
+            closeModal('participantsModal');
+            loadAdminContests();
+        }
+    }
+
+    (function init() {
+        refreshIcons();
+        const params = new URLSearchParams(window.location.search);
+        const ref = params.get('ref');
+        if (ref) localStorage.setItem(PENDING_REF_KEY, ref.toUpperCase());
+
+        const session = getSession();
+        if (session) enterApp(session);
+    })();
+</script>
+</body>
+</html>
