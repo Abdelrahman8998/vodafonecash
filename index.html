@@ -220,7 +220,7 @@
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand"></i>
                             <span>لوحة الإدارة</span>
                         </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">إضافة وتعديل المسابقات وتأكيد التحويلات</p>
+                        <p class="text-xs text-slate-300 mt-0.5">إضافة وتعديل المسابقات والأعداد الوهمية والتحويلات</p>
                     </div>
                     <button onclick="openAddContestModal()" class="px-3.5 py-2.5 rounded-xl bg-brand hover:bg-teal-600 text-white text-xs font-extrabold transition shadow flex items-center gap-1.5 shrink-0">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -339,8 +339,14 @@
                 </div>
                 <div id="contestHoursWrapper">
                     <label class="block text-xs font-extrabold text-slate-700 mb-1" id="contestHoursLabel">المدة (بالساعات)</label>
-                    <input type="number" id="contestHoursInput" value="24" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand">
+                    <input type="number" id="contestHoursInput" value="24" min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand">
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">أعداد وهمية للعرض (اختياري • 0 = بدون)</label>
+                <input type="number" id="contestFakeEntriesInput" value="0" min="0" placeholder="مثال: 45" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand">
+                <p class="text-[11px] font-semibold text-slate-400 mt-1">رقم للعرض فقط ولا يدخل في السحب، تقدر تزوده أو تقلله أو تصفره في أي وقت.</p>
             </div>
 
             <div>
@@ -694,6 +700,9 @@
             contests.forEach(c => {
                 const entries = c.contest_entries || [];
                 const approvedCount = entries.filter(e => e.status === 'approved').length;
+                const fakeCount = Math.max(0, Number(c.fake_entries) || 0);
+                const visibleParticipantsCount = approvedCount + fakeCount;
+
                 const myEntry = entries.find(e => e.user_phone === currentUser.phone);
                 const isWinner = c.winner_phone === currentUser.phone;
                 const fee = Number(c.entry_fee) || 0;
@@ -753,9 +762,10 @@
                     `;
                 }
 
+                // عرض الصورة بالكامل بدون قص أطراف التليفون
                 const imageHtml = c.image_url
-                    ? `<div class="w-full h-44 sm:h-52 rounded-2xl overflow-hidden bg-slate-100 border border-slate-100">
-                         <img src="${c.image_url}" alt="${escapeAttr(c.title)}" class="w-full h-full object-cover" onerror="this.parentElement.remove()">
+                    ? `<div class="w-full rounded-2xl overflow-hidden bg-slate-100/90 border border-slate-100 flex items-center justify-center p-2">
+                         <img src="${c.image_url}" alt="${escapeAttr(c.title)}" class="w-full max-h-72 object-contain rounded-xl" onerror="this.parentElement.remove()">
                        </div>`
                     : '';
 
@@ -783,9 +793,9 @@
                         <div class="bg-slate-50 border border-slate-100 rounded-2xl px-3.5 py-2.5 text-center shrink-0">
                             <p class="text-[11px] font-bold text-slate-400 flex items-center justify-center gap-1">
                                 <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                                <span>المؤكدين</span>
+                                <span>المشاركين</span>
                             </p>
-                            <p class="text-lg font-black text-navy mt-0.5">${approvedCount}</p>
+                            <p class="text-lg font-black text-navy mt-0.5">${visibleParticipantsCount}</p>
                         </div>
                     </div>
 
@@ -966,7 +976,7 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // لوحة تحكم الأدمن: إضافة وتعديل المسابقات وتأكيد التحويلات
+    // لوحة تحكم الأدمن: المسابقات + الأعداد الوهمية + التحويلات
     // ════════════════════════════════════════════════════════════
     function openAddContestModal() {
         document.getElementById('editingContestId').value = '';
@@ -976,6 +986,7 @@
         document.getElementById('contestFeeInput').value = '0';
         document.getElementById('contestHoursLabel').textContent = 'المدة (بالساعات)';
         document.getElementById('contestHoursInput').value = '24';
+        document.getElementById('contestFakeEntriesInput').value = '0';
         document.getElementById('contestImageInput').value = '';
         document.getElementById('saveContestBtn').textContent = 'نشر المسابقة';
         openModal('contestFormModal');
@@ -993,7 +1004,7 @@
         document.getElementById('contestFeeInput').value = Number(c.entry_fee) || 0;
         document.getElementById('contestHoursLabel').textContent = 'إضافة ساعات للوقت (0 = بدون تغيير)';
         document.getElementById('contestHoursInput').value = '0';
-        document.getElementById('contestHoursInput').min = '0';
+        document.getElementById('contestFakeEntriesInput').value = Math.max(0, Number(c.fake_entries) || 0);
         document.getElementById('contestImageInput').value = c.image_url || '';
         document.getElementById('saveContestBtn').textContent = 'حفظ التعديلات';
         openModal('contestFormModal');
@@ -1006,6 +1017,7 @@
         const prize_name = document.getElementById('contestPrizeInput').value.trim();
         const entry_fee = Math.max(0, Number(document.getElementById('contestFeeInput').value) || 0);
         const hoursVal = Math.max(0, Number(document.getElementById('contestHoursInput').value) || 0);
+        const fake_entries = Math.max(0, parseInt(document.getElementById('contestFakeEntriesInput').value, 10) || 0);
         const image_url = document.getElementById('contestImageInput').value.trim() || null;
 
         if (!title || !prize_name) {
@@ -1026,6 +1038,7 @@
                     title,
                     prize_name,
                     entry_fee,
+                    fake_entries,
                     image_url,
                     end_time: newEndTime
                 }).eq('id', editingId);
@@ -1038,7 +1051,7 @@
                 const end_time = new Date(Date.now() + hours * 3600000).toISOString();
 
                 const { error } = await db.from('contests').insert({
-                    title, prize_name, entry_fee, end_time, image_url, status: 'active'
+                    title, prize_name, entry_fee, fake_entries, end_time, image_url, status: 'active'
                 });
 
                 if (error) throw error;
@@ -1051,6 +1064,20 @@
             console.error(err);
             showToast('حدث خطأ أثناء حفظ المسابقة', 'error');
         }
+    }
+
+    async function quickUpdateFakeEntries(contestId, currentFake) {
+        const input = prompt('أدخل عدد المشتركين الوهميين للعرض (0 لإلغائه):', String(currentFake));
+        if (input === null) return;
+        const parsed = Math.max(0, parseInt(input, 10) || 0);
+
+        const { error } = await db.from('contests').update({ fake_entries: parsed }).eq('id', contestId);
+        if (error) {
+            showToast('تعذر تحديث العدد الوهمي، تأكد من وجود عمود fake_entries', 'error');
+            return;
+        }
+        showToast(parsed > 0 ? `تم ضبط العدد الوهمي على ${parsed}` : 'تم إزالة العدد الوهمي', 'success');
+        loadAdminContests();
     }
 
     async function loadAdminContests() {
@@ -1075,6 +1102,7 @@
             const entries = c.contest_entries || [];
             const approvedCount = entries.filter(e => e.status === 'approved').length;
             const pendingCount = entries.filter(e => e.status === 'pending').length;
+            const fakeCount = Math.max(0, Number(c.fake_entries) || 0);
             const isPaused = c.status === 'paused';
             const fee = Number(c.entry_fee) || 0;
 
@@ -1087,6 +1115,7 @@
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${fee > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
                                 ${fee > 0 ? fee + ' جنيه' : 'مجانية'}
                             </span>
+                            ${fakeCount > 0 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 text-purple-800">وهمي: ${fakeCount}</span>` : ''}
                             ${pendingCount > 0 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-red-100 text-red-700">${pendingCount} تحويل بانتظار التأكيد</span>` : ''}
                         </div>
                         <h4 class="text-sm sm:text-base font-black text-slate-900">${c.title}</h4>
@@ -1100,16 +1129,23 @@
                             <span>الفائز: ${c.winner_phone}</span>
                         </p>` : ''}
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-black text-navy flex items-center gap-1 shrink-0">
-                        <i data-lucide="users" class="w-3.5 h-3.5 text-brand"></i>
-                        <span>${approvedCount} / ${entries.length}</span>
-                    </span>
+                    <div class="text-left shrink-0">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-black text-navy">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-brand"></i>
+                            <span>${approvedCount + fakeCount}</span>
+                        </span>
+                        <p class="text-[10px] font-bold text-slate-400 mt-1">حقيقي: ${approvedCount}</p>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-slate-100">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2.5 border-t border-slate-100">
                     <button onclick="openParticipantsModal('${c.id}', '${escapeJs(c.title)}')" class="py-2.5 px-2 rounded-xl bg-brand/10 text-brand text-xs font-extrabold hover:bg-brand hover:text-white transition flex items-center justify-center gap-1">
                         <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
                         <span>المشتركين (${entries.length})</span>
+                    </button>
+                    <button onclick="quickUpdateFakeEntries('${c.id}', ${fakeCount})" class="py-2.5 px-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-extrabold hover:bg-purple-100 transition flex items-center justify-center gap-1">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>أعداد وهمية</span>
                     </button>
                     <button onclick="openEditContestModal('${c.id}')" class="py-2.5 px-2 rounded-xl bg-slate-100 text-navy text-xs font-extrabold hover:bg-slate-200 transition flex items-center justify-center gap-1">
                         <i data-lucide="edit-3" class="w-3.5 h-3.5 shrink-0"></i>
@@ -1117,9 +1153,9 @@
                     </button>
                     <button onclick="togglePauseContest('${c.id}', '${c.status}')" class="py-2.5 px-2 rounded-xl bg-amber-50 text-amber-700 text-xs font-extrabold hover:bg-amber-100 transition flex items-center justify-center gap-1">
                         <i data-lucide="${isPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5 shrink-0"></i>
-                        <span>${isPaused ? 'استئناف' : 'إيقاف الوقت'}</span>
+                        <span>${isPaused ? 'استئناف' : 'إيقاف'}</span>
                     </button>
-                    <button onclick="deleteContest('${c.id}')" class="py-2.5 px-2 rounded-xl bg-red-50 text-red-600 text-xs font-extrabold hover:bg-red-100 transition flex items-center justify-center gap-1">
+                    <button onclick="deleteContest('${c.id}')" class="col-span-2 sm:col-span-1 py-2.5 px-2 rounded-xl bg-red-50 text-red-600 text-xs font-extrabold hover:bg-red-100 transition flex items-center justify-center gap-1">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
                         <span>حذف</span>
                     </button>
@@ -1170,7 +1206,6 @@
                     ? `<span class="px-2.5 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-black">مرفوض</span>`
                     : `<span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black">بانتظار التحويل</span>`);
 
-            // بعد التأكيد: يظهر زر تتويج الفائز فقط من غير زر رفض التحويل
             let actionsHtml = '';
             if (isApproved) {
                 actionsHtml = isWinner
@@ -1187,7 +1222,6 @@
                     </button>
                 `;
             } else {
-                // حالة انتظار التأكيد: يظهر تأكيد التحويل ورفض التحويل
                 actionsHtml = `
                     <div class="flex items-center gap-2">
                         <button onclick="updateEntryStatus('${entry.id}', '${contestId}', '${escapeJs(title)}', 'approved')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center gap-1">
