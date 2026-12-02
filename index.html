@@ -8,7 +8,6 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- مكتبة أيقونات Lucide الاحترافية -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +53,6 @@
      ═══════════════════════════════════════════════════════════ -->
 <div id="view-register" class="min-h-screen flex flex-col justify-center px-4 py-8 view-anim">
     <div class="max-w-md w-full mx-auto">
-        <!-- Logo -->
         <div class="flex flex-col items-center text-center mb-7">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-lg shadow-brand/25 mb-3 text-white">
                 <i data-lucide="trophy" class="w-7 h-7 stroke-[2.2]"></i>
@@ -66,7 +64,6 @@
             <p class="text-xs font-bold text-slate-500 mt-1">سجّل برقم موبايلك وشارك في المسابقات مجاناً</p>
         </div>
 
-        <!-- Form Card -->
         <form id="regForm" class="bg-white rounded-3xl border border-slate-100 p-6 space-y-4 premium-card" novalidate>
             <div>
                 <label for="phone" class="block text-xs font-extrabold text-slate-700 mb-2">رقم الموبايل (واتساب)</label>
@@ -120,7 +117,6 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <!-- زرار لوحة التحكم (يظهر لرقم الأدمن 01070817647 فقط) -->
                 <button id="adminToggleBtn" class="hidden px-3 py-2 rounded-xl bg-navy text-white text-xs font-extrabold items-center gap-1.5 shadow-sm hover:bg-slate-800 transition">
                     <i data-lucide="shield-check" class="w-4 h-4 text-brand"></i>
                     <span id="adminBtnLabel">لوحة الإدارة</span>
@@ -132,7 +128,7 @@
         </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- User Navigation Tabs -->
     <div id="userTabsBar" class="bg-white border-b border-slate-100 px-4">
         <div class="max-w-2xl mx-auto flex gap-6">
             <button data-tab="contests" class="tab-btn py-3 text-xs font-black border-b-2 border-brand text-brand transition flex items-center gap-1.5">
@@ -160,7 +156,6 @@
                     </button>
                 </div>
 
-                <!-- قائمة المسابقات -->
                 <div id="contestsContainer" class="space-y-4">
                     <div class="text-center py-12 text-xs font-bold text-slate-400">جاري تحميل المسابقات...</div>
                 </div>
@@ -202,16 +197,17 @@
             </div>
 
             <!-- ═══════════════════════════════════════════════════════════
-                 ADMIN PANEL: لوحة تحكم المسابقات
+                 ADMIN PANEL: لوحة تحكم المسابقات + المستخدمين
                  ═══════════════════════════════════════════════════════════ -->
-            <div id="tab-admin" class="hidden space-y-5">
+            <div id="tab-admin" class="hidden space-y-4">
+                <!-- Admin Header Card -->
                 <div class="flex items-center justify-between bg-navy text-white p-4 rounded-2xl shadow">
                     <div>
                         <h2 class="text-sm font-black flex items-center gap-2">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand"></i>
-                            <span>لوحة إدارة المسابقات</span>
+                            <span>لوحة الإدارة</span>
                         </h2>
-                        <p class="text-[11px] text-slate-300 mt-0.5">إضافة، إيقاف، حذف، واختيار الفائزين</p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">التحكم في المسابقات ومتابعة المستخدمين</p>
                     </div>
                     <button onclick="openAddContestModal()" class="px-3.5 py-2.5 rounded-xl bg-brand hover:bg-teal-600 text-white text-xs font-extrabold transition shadow flex items-center gap-1.5">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -219,8 +215,35 @@
                     </button>
                 </div>
 
-                <!-- قائمة المسابقات للأدمن -->
-                <div id="adminContestsList" class="space-y-4"></div>
+                <!-- Admin Sub-Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200">
+                    <button id="adminSubContestsBtn" onclick="switchAdminSubTab('contests')" class="py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                        <span>المسابقات</span>
+                    </button>
+                    <button id="adminSubUsersBtn" onclick="switchAdminSubTab('users')" class="py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>المستخدمين (<span id="totalUsersBadge">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Sub-View A: قائمة المسابقات للأدمن -->
+                <div id="adminContestsView" class="space-y-4">
+                    <div id="adminContestsList" class="space-y-4"></div>
+                </div>
+
+                <!-- Sub-View B: قائمة المستخدمين في الموقع -->
+                <div id="adminUsersView" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <input type="text" id="userSearchInput" oninput="filterAdminUsers()" placeholder="ابحث برقم الهاتف أو كود الإحالة..." class="w-full bg-transparent text-xs font-bold focus:outline-none">
+                        <button onclick="loadAllUsers()" class="text-xs font-extrabold text-brand px-2 py-1 rounded-lg hover:bg-brand-light">تحديث</button>
+                    </div>
+
+                    <div id="adminUsersList" class="space-y-2">
+                        <p class="text-center text-xs font-bold text-slate-400 py-8">جاري تحميل المستخدمين...</p>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -277,17 +300,12 @@
             </button>
         </div>
 
-        <div id="participantsList" class="flex-1 overflow-y-auto py-3 space-y-2">
-            <!-- يتم تعبئتها ديناميكياً -->
-        </div>
+        <div id="participantsList" class="flex-1 overflow-y-auto py-3 space-y-2"></div>
     </div>
 </div>
 
 <script>
-    // ════════════════════════════════════════════════════════════
-    // إعدادات أساسية
-    // ════════════════════════════════════════════════════════════
-    const ADMIN_PHONE = '01070817647'; // رقم الأدمن الخاص بك
+    const ADMIN_PHONE = '01070817647';
 
     const SUPABASE_URL = 'https://dfisixrmxfbabxsxpacy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_30n7Lo_LfMxIfxcFdBLVcQ_eWUkCw52';
@@ -300,13 +318,12 @@
     let currentUser = null;
     let timerInterval = null;
     let isAdminView = false;
+    let allSiteUsers = [];
 
-    // تفعيل أيقونات Lucide
     function refreshIcons() {
         if (window.lucide) lucide.createIcons();
     }
 
-    // ── Toast Notification ──
     function showToast(msg, type = 'info') {
         const styles = {
             success: { bg: 'bg-emerald-600 text-white', icon: 'check-circle-2' },
@@ -322,11 +339,9 @@
         setTimeout(() => el.remove(), 3500);
     }
 
-    // ── Modals ──
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // ── Session Management ──
     function getSession() {
         try {
             const s = JSON.parse(localStorage.getItem(SESSION_KEY));
@@ -335,7 +350,6 @@
     }
     function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 
-    // ── Phone Input Validation ──
     const phoneInput = document.getElementById('phone');
     const counter = document.getElementById('counter');
     phoneInput.addEventListener('input', function () {
@@ -346,7 +360,6 @@
         err.classList.remove('flex');
     });
 
-    // ── Register / Login Submit ──
     document.getElementById('regForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         const phone = phoneInput.value.trim();
@@ -393,7 +406,6 @@
         }
     });
 
-    // ── Enter App (Dashboard) ──
     function enterApp(session) {
         currentUser = session;
         document.getElementById('view-register').classList.add('hidden');
@@ -408,7 +420,6 @@
             loadRefStats(session.referralCode);
         }
 
-        // إظهار زرار الإدارة لو الرقم هو رقم الأدمن
         const adminBtn = document.getElementById('adminToggleBtn');
         if (session.phone === ADMIN_PHONE) {
             adminBtn.classList.remove('hidden');
@@ -421,7 +432,6 @@
         loadContests();
     }
 
-    // ── Tabs Switching ──
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -449,6 +459,7 @@
             document.getElementById('tab-account').classList.add('hidden');
             document.getElementById('tab-admin').classList.remove('hidden');
             loadAdminContests();
+            loadAllUsers();
         } else {
             label.textContent = 'لوحة الإدارة';
             document.getElementById('userTabsBar').classList.remove('hidden');
@@ -458,7 +469,28 @@
         }
     });
 
-    // ── Logout ──
+    // التبديل بين المسابقات والمستخدمين جوه لوحة الإدارة
+    function switchAdminSubTab(tab) {
+        const cBtn = document.getElementById('adminSubContestsBtn');
+        const uBtn = document.getElementById('adminSubUsersBtn');
+        const cView = document.getElementById('adminContestsView');
+        const uView = document.getElementById('adminUsersView');
+
+        if (tab === 'contests') {
+            cBtn.className = 'py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            uBtn.className = 'py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            cView.classList.remove('hidden');
+            uView.classList.add('hidden');
+            loadAdminContests();
+        } else {
+            uBtn.className = 'py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            cBtn.className = 'py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+            uView.classList.remove('hidden');
+            cView.classList.add('hidden');
+            loadAllUsers();
+        }
+    }
+
     document.getElementById('logoutBtn').addEventListener('click', () => {
         localStorage.removeItem(SESSION_KEY);
         currentUser = null;
@@ -467,7 +499,6 @@
         document.getElementById('view-register').classList.remove('hidden');
     });
 
-    // ── Copy Referral ──
     document.getElementById('copyRefBtn').addEventListener('click', () => {
         const input = document.getElementById('refUrlInput');
         input.select();
@@ -485,7 +516,7 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // نظام المسابقات (اشتراك مجاني بضغطة واحدة)
+    // نظام المسابقات (للمستخدم)
     // ════════════════════════════════════════════════════════════
     async function loadContests() {
         const container = document.getElementById('contestsContainer');
@@ -587,7 +618,6 @@
         }
     }
 
-    // اشتراك مباشر مجاني بضغطة واحدة
     async function joinContestFree(contestId, btnEl) {
         if (btnEl) btnEl.disabled = true;
         try {
@@ -631,7 +661,78 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // لوحة تحكم الأدمن (ADMIN FUNCTIONS)
+    // لوحة تحكم الأدمن: جلب وعرض كل المستخدمين في الموقع
+    // ════════════════════════════════════════════════════════════
+    async function loadAllUsers() {
+        const listEl = document.getElementById('adminUsersList');
+        try {
+            // محاولة الجلب عبر دالة RPC أولاً، ولو مش موجودة يجرب الجدول مباشرة
+            let { data, error } = await db.rpc('get_all_users');
+            if (error) {
+                const fallback = await db.from('users').select('*').order('created_at', { ascending: false });
+                data = fallback.data;
+                error = fallback.error;
+            }
+            if (error) throw error;
+
+            allSiteUsers = data || [];
+            document.getElementById('totalUsersBadge').textContent = allSiteUsers.length;
+            renderAdminUsers(allSiteUsers);
+        } catch (err) {
+            console.error(err);
+            listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-red-500 border border-slate-100">تأكد من تشغيل كود SQL الخاص بدالة get_all_users في Supabase.</div>`;
+        }
+    }
+
+    function filterAdminUsers() {
+        const q = document.getElementById('userSearchInput').value.trim().toLowerCase();
+        if (!q) {
+            renderAdminUsers(allSiteUsers);
+            return;
+        }
+        const filtered = allSiteUsers.filter(u =>
+            (u.phone && u.phone.includes(q)) ||
+            (u.referral_code && u.referral_code.toLowerCase().includes(q))
+        );
+        renderAdminUsers(filtered);
+    }
+
+    function renderAdminUsers(users) {
+        const listEl = document.getElementById('adminUsersList');
+        if (!users || users.length === 0) {
+            listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا يوجد مستخدمين مطابقين.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = '';
+        users.forEach((u, idx) => {
+            const dateStr = u.created_at
+                ? new Date(u.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+                : '—';
+
+            const row = document.createElement('div');
+            row.className = 'bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between shadow-sm';
+            row.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-black text-xs shrink-0">
+                        ${idx + 1}
+                    </div>
+                    <div>
+                        <p class="text-xs font-black text-slate-900 tracking-wider" dir="ltr">${u.phone || '—'}</p>
+                        <p class="text-[10px] font-bold text-slate-400 mt-0.5">تاريخ التسجيل: ${dateStr}</p>
+                    </div>
+                </div>
+                <div class="text-left">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-black text-navy" dir="ltr">${u.referral_code || '—'}</span>
+                    ${u.referred_by ? `<p class="text-[9px] font-bold text-brand mt-1">مدعو بواسطة: ${u.referred_by}</p>` : ''}
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // لوحة تحكم الأدمن: المسابقات
     // ════════════════════════════════════════════════════════════
     function openAddContestModal() { openModal('addContestModal'); }
 
@@ -793,7 +894,6 @@
         }
     }
 
-    // ── Init ──
     (function init() {
         refreshIcons();
         const params = new URLSearchParams(window.location.search);
