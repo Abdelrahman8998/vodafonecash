@@ -38,7 +38,6 @@
         }
         ::selection { background: rgba(22,135,123,.18); color: #172D43; }
         .premium-card { box-shadow: 0 12px 36px rgba(23,45,67,.055); }
-        .soft-ring { box-shadow: 0 0 0 5px rgba(22,135,123,.08); }
         input[type="tel"]::-webkit-inner-spin-button, input[type="tel"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type="tel"] { -moz-appearance: textfield; }
         @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
@@ -48,50 +47,21 @@
         @keyframes viewFade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
         .view-anim { animation: viewFade 0.4s ease-out both; }
 
-        /* ═══ TOAST ═══ */
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(-14px) scale(0.95); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes toastOut {
-            from { opacity: 1; transform: translateY(0) scale(1); }
-            to   { opacity: 0; transform: translateY(-12px) scale(0.95); }
-        }
-        .toast-item {
-            animation: toastIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        .toast-item.dismissing {
-            animation: toastOut 0.3s ease-out both;
-        }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes toastOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-12px) scale(0.95); } }
+        .toast-item { animation: toastIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .toast-item.dismissing { animation: toastOut 0.3s ease-out both; }
 
-        /* ═══ CONFIRM MODAL ═══ */
-        #confirmModal {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-            z-index: 180;
-        }
-        #confirmModal.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        #confirmModal .confirm-card {
-            transform: scale(0.92) translateY(8px);
-            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        #confirmModal.open .confirm-card {
-            transform: scale(1) translateY(0);
-        }
+        #confirmModal, #referralsModal { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 180; }
+        #confirmModal.open, #referralsModal.open { opacity: 1; pointer-events: auto; }
+        #confirmModal .confirm-card, #referralsModal .modal-card { transform: scale(0.92) translateY(8px); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        #confirmModal.open .confirm-card, #referralsModal.open .modal-card { transform: scale(1) translateY(0); }
         body.modal-open { overflow: hidden; }
+        .ref-list { max-height: 50vh; overflow-y: auto; }
     </style>
 </head>
 <body class="text-slate-900 antialiased min-h-screen">
 
-<!-- ═══════════════════════════════════════════════════════════
-     TOAST STACK
-     ═══════════════════════════════════════════════════════════ -->
 <div id="toastStack" class="fixed top-3 left-3 right-3 sm:left-auto sm:right-5 sm:top-5 sm:w-[360px] z-[200] flex flex-col gap-2.5 pointer-events-none"></div>
 
 <!-- ═══════════════════════════════════════════════════════════
@@ -134,7 +104,6 @@
                 </p>
             </div>
 
-            <!-- FORM -->
             <div class="mt-6 sm:mt-7 reveal" style="animation-delay: .08s">
                 <form id="regForm" class="bg-white rounded-[1.75rem] shadow-xl shadow-slate-900/5 border border-slate-100/90 p-5 sm:p-6 space-y-4 premium-card" novalidate>
 
@@ -171,7 +140,6 @@
                 </form>
             </div>
 
-            <!-- STEPS -->
             <section class="mt-8 reveal" style="animation-delay: .15s">
                 <h3 class="text-center text-xs font-extrabold text-slate-400 tracking-wider mb-4">خطوتين وتكون معانا في السحب</h3>
                 <div class="grid grid-cols-2 gap-3">
@@ -201,7 +169,7 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════
-     VIEW 2: DASHBOARD (Member Area)
+     VIEW 2: DASHBOARD
      ═══════════════════════════════════════════════════════════ -->
 <div id="view-dashboard" class="hidden min-h-screen flex flex-col bg-slate-50 view-anim">
 
@@ -250,8 +218,56 @@
                 </div>
             </div>
 
+            <!-- REFERRAL CARD -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm premium-card reveal" style="animation-delay:.05s">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand/10 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <circle cx="18" cy="5" r="3"/>
+                            <circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-black text-slate-900">شارك واكسب فرص أكتر</h3>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">كل صاحبك يسجل من لينكك، فرصتك تزيد</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3 mb-3">
+                    <p class="text-[10px] font-bold text-slate-400 mb-1.5">لينك الإحالة بتاعك</p>
+                    <p id="referralLink" class="text-[11px] font-bold text-navy break-all leading-relaxed mb-2.5" dir="ltr">—</p>
+                    <button id="copyLinkBtn" type="button" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-extrabold active:scale-[0.97] transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                        انسخ اللينك وابعته لأصحابك
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">عدد الإحالات</p>
+                        <p class="text-lg font-black text-brand" id="referralCount">0</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-3.5 text-center">
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">كودك</p>
+                        <p class="text-sm font-black text-navy tracking-widest" dir="ltr" id="referralCode">—</p>
+                    </div>
+                </div>
+
+                <button id="viewReferralsBtn" type="button" class="w-full mt-3 py-2.5 rounded-xl border border-slate-200 hover:border-brand/40 hover:bg-brand-light/40 text-navy hover:text-brand text-xs font-extrabold active:scale-[0.97] transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    عرض قائمة الإحالات
+                </button>
+            </div>
+
             <!-- Status Card -->
-            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm premium-card reveal" style="animation-delay:.08s">
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm premium-card reveal" style="animation-delay:.1s">
                 <div class="flex items-center gap-3 mb-4">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
                         <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -290,7 +306,7 @@
                     </div>
                     <div class="flex items-start gap-3">
                         <span class="w-6 h-6 rounded-lg bg-brand/10 text-brand text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
-                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">تقدر تفتح الصفحة دي أي وقت تشوف فيها حالتك.</p>
+                        <p class="text-xs font-semibold text-slate-600 leading-relaxed">شارك لينك الإحالة مع أصحابك عشان تزوّد فرصك.</p>
                     </div>
                 </div>
             </div>
@@ -338,7 +354,7 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════
-     CONFIRM MODAL (بديل confirm)
+     CONFIRM MODAL
      ═══════════════════════════════════════════════════════════ -->
 <div id="confirmModal" class="fixed inset-0 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-confirm-cancel></div>
@@ -357,9 +373,51 @@
     </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════
+     REFERRALS MODAL
+     ═══════════════════════════════════════════════════════════ -->
+<div id="referralsModal" class="fixed inset-0 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-ref-close></div>
+    <div class="modal-card relative bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 pt-4 pb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-brand/10 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-black text-slate-900">قائمة الإحالات</h3>
+                    <p class="text-[10px] font-bold text-slate-400" id="referralsModalCount">0 إحالة</p>
+                </div>
+            </div>
+            <button type="button" data-ref-close class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="ref-list px-5 py-4" id="referralsListContainer">
+            <div id="referralsEmpty" class="text-center py-8">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-50 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <p class="text-sm font-black text-slate-900 mb-1">لسه مفيش إحالات</p>
+                <p class="text-[11px] font-semibold text-slate-500 leading-relaxed max-w-[220px] mx-auto">
+                    ابعِت لينك الإحالة لأصحابك وابدأ اجمع إحالات.
+                </p>
+            </div>
+            <ul id="referralsList" class="hidden space-y-2"></ul>
+        </div>
+    </div>
+</div>
+
 <script>
     // ════════════════════════════════════════════════════════════
-    // Supabase setup
+    // Supabase
     // ════════════════════════════════════════════════════════════
     const SUPABASE_URL = 'https://dfisixrmxfbabxsxpacy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_30n7Lo_LfMxIfxcFdBLVcQ_eWUkCw52';
@@ -368,12 +426,14 @@
     const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const SESSION_KEY = 'vf_session_v2';
+    const PENDING_REF_KEY = 'cm_pending_ref';
+    const VALID_PHONE = /^01[0125][0-9]{8}$/;
 
     // ── Views ──
     const viewRegister = document.getElementById('view-register');
     const viewDashboard = document.getElementById('view-dashboard');
 
-    // ── Register form elements ──
+    // ── Register form ──
     const form = document.getElementById('regForm');
     const phoneInput = document.getElementById('phone');
     const inputWrap = document.getElementById('inputWrap');
@@ -387,21 +447,30 @@
     const btnSpinner = document.getElementById('btnSpinner');
     const consentCheckbox = document.getElementById('consent');
 
-    // ── Dashboard elements ──
+    // ── Dashboard ──
     const greetingText = document.getElementById('greetingText');
     const userPhone = document.getElementById('userPhone');
     const accountPhone = document.getElementById('accountPhone');
     const userSince = document.getElementById('userSince');
     const logoutBtn = document.getElementById('logoutBtn');
 
-    // ── Toast & Confirm ──
+    // ── Referral ──
+    const referralLinkEl = document.getElementById('referralLink');
+    const referralCodeEl = document.getElementById('referralCode');
+    const referralCountEl = document.getElementById('referralCount');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const viewReferralsBtn = document.getElementById('viewReferralsBtn');
+    const referralsModal = document.getElementById('referralsModal');
+    const referralsModalCount = document.getElementById('referralsModalCount');
+    const referralsListEl = document.getElementById('referralsList');
+    const referralsEmptyEl = document.getElementById('referralsEmpty');
+
+    // ── Utilities ──
     const toastStack = document.getElementById('toastStack');
     const confirmModal = document.getElementById('confirmModal');
 
-    const VALID_PHONE = /^01[0125][0-9]{8}$/;
-
     // ════════════════════════════════════════════════════════════
-    // TOAST SYSTEM
+    // TOAST
     // ════════════════════════════════════════════════════════════
     const TOAST_STYLES = {
         success: { bg: 'bg-emerald-100', color: 'text-emerald-600', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
@@ -412,7 +481,6 @@
 
     function showToast(message, type = 'info', duration = 4000) {
         const s = TOAST_STYLES[type] || TOAST_STYLES.info;
-
         const toast = document.createElement('div');
         toast.className = 'toast-item pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-100 shadow-lg shadow-slate-900/5';
         toast.innerHTML = `
@@ -422,10 +490,8 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         `;
-
         toast.querySelector('button').addEventListener('click', () => dismissToast(toast));
         toastStack.appendChild(toast);
-
         if (duration > 0) setTimeout(() => dismissToast(toast), duration);
     }
 
@@ -440,34 +506,42 @@
     // CONFIRM MODAL
     // ════════════════════════════════════════════════════════════
     let confirmResolver = null;
-
     function showConfirm() {
         confirmModal.classList.add('open');
         document.body.classList.add('modal-open');
         return new Promise(resolve => { confirmResolver = resolve; });
     }
-
     function closeConfirm(result) {
         confirmModal.classList.remove('open');
         document.body.classList.remove('modal-open');
-        if (confirmResolver) {
-            confirmResolver(result);
-            confirmResolver = null;
-        }
+        if (confirmResolver) { confirmResolver(result); confirmResolver = null; }
     }
+    document.querySelectorAll('[data-confirm-cancel]').forEach(el => el.addEventListener('click', () => closeConfirm(false)));
+    document.querySelectorAll('[data-confirm-ok]').forEach(el => el.addEventListener('click', () => closeConfirm(true)));
 
-    document.querySelectorAll('[data-confirm-cancel]').forEach(el => {
-        el.addEventListener('click', () => closeConfirm(false));
-    });
-    document.querySelectorAll('[data-confirm-ok]').forEach(el => {
-        el.addEventListener('click', () => closeConfirm(true));
-    });
+    // ════════════════════════════════════════════════════════════
+    // REFERRALS MODAL
+    // ════════════════════════════════════════════════════════════
+    function openReferralsModal() {
+        referralsModal.classList.add('open');
+        document.body.classList.add('modal-open');
+    }
+    function closeReferralsModal() {
+        referralsModal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+    }
+    document.querySelectorAll('[data-ref-close]').forEach(el => el.addEventListener('click', closeReferralsModal));
+    viewReferralsBtn.addEventListener('click', openReferralsModal);
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && confirmModal.classList.contains('open')) closeConfirm(false);
+        if (e.key === 'Escape') {
+            if (confirmModal.classList.contains('open')) closeConfirm(false);
+            if (referralsModal.classList.contains('open')) closeReferralsModal();
+        }
     });
 
     // ════════════════════════════════════════════════════════════
-    // Session management
+    // SESSION
     // ════════════════════════════════════════════════════════════
     function getSession() {
         try {
@@ -476,21 +550,40 @@
             const s = JSON.parse(raw);
             if (s && s.phone && VALID_PHONE.test(s.phone)) return s;
             return null;
-        } catch (e) {
-            return null;
+        } catch { return null; }
+    }
+    function saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch {} }
+    function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch {} }
+
+    // ════════════════════════════════════════════════════════════
+    // REFERRAL CAPTURE
+    // ════════════════════════════════════════════════════════════
+    function captureRefFromUrl() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const ref = params.get('ref');
+            if (ref && /^[A-Z0-9]{6,12}$/i.test(ref)) {
+                localStorage.setItem(PENDING_REF_KEY, ref.toUpperCase());
+            }
+        } catch {}
+    }
+
+    function buildReferralUrl(code) {
+        let base;
+        try {
+            if (window.location.protocol === 'file:') {
+                base = window.location.href.split('?')[0];
+            } else {
+                base = window.location.origin + window.location.pathname;
+            }
+        } catch {
+            base = window.location.href.split('?')[0];
         }
-    }
-
-    function saveSession(session) {
-        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
-    }
-
-    function clearSession() {
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        return base + '?ref=' + encodeURIComponent(code);
     }
 
     // ════════════════════════════════════════════════════════════
-    // View switching
+    // VIEW SWITCHING
     // ════════════════════════════════════════════════════════════
     function showRegister() {
         viewDashboard.classList.add('hidden');
@@ -501,22 +594,30 @@
         window.scrollTo(0, 0);
     }
 
-    function showDashboard(session) {
+    async function showDashboard(session) {
         const isReturning = session.returning === true;
-
         greetingText.textContent = isReturning ? 'أهلاً بيك تاني' : 'أهلاً بيك';
         userPhone.textContent = session.phone;
         accountPhone.textContent = session.phone;
 
         if (session.registeredAt) {
             const d = new Date(session.registeredAt);
-            if (!isNaN(d.getTime())) {
-                userSince.textContent = d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
-            } else {
-                userSince.textContent = 'عضو مسجل';
-            }
+            userSince.textContent = !isNaN(d.getTime())
+                ? d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+                : 'عضو مسجل';
         } else {
             userSince.textContent = 'عضو مسجل';
+        }
+
+        if (session.referralCode) {
+            referralCodeEl.textContent = session.referralCode;
+            const url = buildReferralUrl(session.referralCode);
+            referralLinkEl.textContent = url;
+            referralLinkEl.dataset.url = url;
+            loadReferralStats(session.referralCode);
+        } else {
+            referralCodeEl.textContent = '...';
+            referralLinkEl.textContent = 'جاري التحميل...';
         }
 
         viewRegister.classList.add('hidden');
@@ -528,7 +629,102 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // Phone input behavior
+    // REFERRAL STATS
+    // ════════════════════════════════════════════════════════════
+    async function loadReferralStats(code) {
+        try {
+            const { data, error } = await db.rpc('get_referral_stats', { p_referral_code: code });
+            if (error) throw error;
+
+            let total = 0;
+            let recent = [];
+            if (data && data.length > 0) {
+                total = Number(data[0].total_count) || 0;
+                recent = Array.isArray(data[0].recent_referrals) ? data[0].recent_referrals : [];
+            }
+
+            referralCountEl.textContent = String(total);
+            referralsModalCount.textContent = total === 0 ? 'مفيش إحالات لسه' : (total === 1 ? 'إحالة واحدة' : `${total} إحالة`);
+            renderReferralsList(recent);
+        } catch (err) {
+            console.error('Failed to load referral stats:', err);
+            referralCountEl.textContent = '—';
+        }
+    }
+
+    function renderReferralsList(items) {
+        if (!items || items.length === 0) {
+            referralsListEl.classList.add('hidden');
+            referralsEmptyEl.classList.remove('hidden');
+            return;
+        }
+
+        referralsEmptyEl.classList.add('hidden');
+        referralsListEl.classList.remove('hidden');
+        referralsListEl.innerHTML = '';
+
+        items.forEach(item => {
+            const phone = item.masked_phone || '—';
+            let dateStr = '';
+            if (item.date) {
+                const d = new Date(item.date);
+                if (!isNaN(d.getTime())) {
+                    dateStr = d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                }
+            }
+
+            const li = document.createElement('li');
+            li.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100';
+            li.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-brand/10 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[13px] font-black text-navy tracking-wider" dir="ltr">${escapeHtml(phone)}</p>
+                    <p class="text-[10px] font-bold text-slate-400 mt-0.5">${escapeHtml(dateStr || 'عضو مسجل')}</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            `;
+            referralsListEl.appendChild(li);
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // COPY LINK
+    // ════════════════════════════════════════════════════════════
+    copyLinkBtn.addEventListener('click', async () => {
+        const url = referralLinkEl.dataset.url;
+        if (!url) return;
+
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            showToast('تم نسخ اللينك! ابعته لأصحابك', 'success', 2800);
+        } catch (e) {
+            showToast('مش قادر أنسخ — انسخ اللينك يدوياً', 'error');
+        }
+    });
+
+    // ════════════════════════════════════════════════════════════
+    // PHONE INPUT
     // ════════════════════════════════════════════════════════════
     phoneInput.addEventListener('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
@@ -552,13 +748,12 @@
     });
 
     // ════════════════════════════════════════════════════════════
-    // Form submission → Register OR Login (auto-detected)
+    // FORM SUBMIT (via RPC)
     // ════════════════════════════════════════════════════════════
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
         const phone = phoneInput.value.trim();
 
-        // Validation
         if (!VALID_PHONE.test(phone)) {
             errorText.textContent = 'الرقم مش صح — لازم 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.';
             errorMsg.classList.remove('hidden');
@@ -576,69 +771,56 @@
             return;
         }
 
-        // Disable button
         submitBtn.disabled = true;
         btnText.textContent = 'جاري التحقق...';
         btnArrow.classList.add('hidden');
         btnSpinner.classList.remove('hidden');
 
         try {
-            // Try to insert. If duplicate, it means user already exists → login.
-            const { error } = await db
-                .from('registrations')
-                .insert([{ phone: phone }]);
+            const pendingRef = localStorage.getItem(PENDING_REF_KEY);
 
-            let session;
+            const { data, error } = await db.rpc('register_or_login', {
+                p_phone: phone,
+                p_referred_by: pendingRef || null
+            });
 
-            if (error) {
-                // Check if duplicate error
-                const isDuplicate =
-                    error.code === '23505' ||
-                    (error.message && error.message.toLowerCase().includes('duplicate'));
+            if (error) throw error;
+            if (!data) throw new Error('Empty RPC response');
 
-                if (isDuplicate) {
-                    // Existing user → LOGIN
-                    const existing = getSession();
-                    session = {
-                        phone: phone,
-                        registeredAt: (existing && existing.phone === phone && existing.registeredAt)
-                            ? existing.registeredAt
-                            : null,
-                        returning: true
-                    };
-                } else {
-                    // Real error
-                    throw error;
-                }
-            } else {
-                // New user → REGISTER
-                session = {
-                    phone: phone,
-                    registeredAt: new Date().toISOString(),
-                    returning: false
-                };
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row || typeof row.is_new === 'undefined') {
+                console.error('Unexpected RPC response shape:', data);
+                throw new Error('Invalid response shape');
             }
 
-            // Save session & show dashboard
+            if (row.is_new) {
+                localStorage.removeItem(PENDING_REF_KEY);
+            }
+
+            const session = {
+                phone: phone,
+                referralCode: row.referral_code || null,
+                registeredAt: row.created_at || null,
+                returning: !row.is_new
+            };
+
             saveSession(session);
-            showDashboard(session);
+            await showDashboard(session);
 
             showToast(
                 session.returning
                     ? 'أهلاً بيك تاني! دخلت على حسابك.'
                     : 'تمام! رقمك اتسجل في السحب.',
-                'success',
-                4200
+                'success', 4200
             );
 
-            // Reset form for next logout
             submitBtn.disabled = false;
             btnText.textContent = 'دخول / تسجيل';
             btnArrow.classList.remove('hidden');
             btnSpinner.classList.add('hidden');
 
         } catch (err) {
-            console.error('Registration error:', err);
+            console.error('=== REGISTRATION ERROR ===', err);
             showToast('في مشكلة في الاتصال. جرب تاني.', 'error');
             submitBtn.disabled = false;
             btnText.textContent = 'دخول / تسجيل';
@@ -648,7 +830,7 @@
     });
 
     // ════════════════════════════════════════════════════════════
-    // Logout
+    // LOGOUT
     // ════════════════════════════════════════════════════════════
     logoutBtn.addEventListener('click', async function () {
         const ok = await showConfirm();
@@ -656,7 +838,6 @@
 
         clearSession();
 
-        // Reset form
         phoneInput.value = '';
         counter.textContent = '0 / 11';
         counter.classList.remove('text-emerald-600');
@@ -674,12 +855,36 @@
     });
 
     // ════════════════════════════════════════════════════════════
-    // Auto-login on page load
+    // ENSURE REFERRAL CODE (for old sessions)
     // ════════════════════════════════════════════════════════════
-    (function init() {
+    async function ensureReferralCode(session) {
+        if (session.referralCode) return session;
+        try {
+            const { data, error } = await db.rpc('register_or_login', {
+                p_phone: session.phone,
+                p_referred_by: null
+            });
+            if (error) return session;
+            if (!data) return session;
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row) return session;
+            session.referralCode = row.referral_code || null;
+            session.registeredAt = session.registeredAt || row.created_at || null;
+            saveSession(session);
+        } catch {}
+        return session;
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // INIT
+    // ════════════════════════════════════════════════════════════
+    (async function init() {
+        captureRefFromUrl();
+
         const session = getSession();
         if (session) {
-            showDashboard(session);
+            const ready = await ensureReferralCode(session);
+            await showDashboard(ready);
         } else {
             showRegister();
         }
