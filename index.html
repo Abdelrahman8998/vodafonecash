@@ -135,11 +135,11 @@
         <div class="max-w-2xl mx-auto grid grid-cols-2 gap-2.5">
             <button data-tab="contests" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black bg-brand text-white shadow-sm shadow-brand/25 border border-brand transition flex items-center justify-center gap-2">
                 <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
-                <span>المسابقات المتاحة</span>
+                <span>المسابقات</span>
             </button>
             <button data-tab="account" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center justify-center gap-2">
                 <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
-                <span>حسابي والإحالات</span>
+                <span>حسابي</span>
             </button>
         </div>
     </div>
@@ -163,7 +163,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: حسابي والإحالات + تعديل البيانات -->
+            <!-- TAB 2: حسابي + تعديل البيانات -->
             <div id="tab-account" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl border border-slate-100 p-5 premium-card space-y-4">
                     <div class="flex items-center justify-between">
@@ -220,7 +220,7 @@
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand"></i>
                             <span>لوحة الإدارة</span>
                         </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">ظبط مسابقاتك وأكد التحويلات واختار الفايز</p>
+                        <!--<p class="text-xs text-slate-300 mt-0.5">ظبط مسابقاتك وأكد التحويلات واختار الفايز</p>-->
                     </div>
                     <button onclick="openAddContestModal()" class="px-3.5 py-2.5 rounded-xl bg-brand hover:bg-teal-600 text-white text-xs font-extrabold transition shadow flex items-center gap-1.5 shrink-0">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -286,13 +286,13 @@
                 </button>
             </div>
             <p class="text-xs font-semibold text-slate-600 leading-relaxed">
-                بعد ما تحوّل، اكتب الرقم اللي حوّلت منه أو رقم العملية تحت وهنأكد اشتراكك أول ما نراجع التحويل.
+                بعد ما تحوّل، اكتب الرقم اللي حوّلت منه تحت وهنأكد اشتراكك أول ما نراجع التحويل.
             </p>
         </div>
 
         <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">الرقم اللي حوّلت منه أو رقم العملية</label>
-            <input type="text" id="txRefInput" placeholder="مثلاً: 01012345678 أو رقم العملية" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-3 text-sm font-bold focus:outline-none focus:border-brand">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">الرقم اللي حوّلت منه</label>
+            <input type="text" id="txRefInput" placeholder="اكتب هنا الرقم اللي انت حولت منه الفلوس" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-3 text-sm font-bold focus:outline-none focus:border-brand">
         </div>
 
         <div class="flex gap-2.5 pt-1">
@@ -417,9 +417,66 @@
     </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL 5: تعديل الأعداد الوهمية
+     ═══════════════════════════════════════════════════════════ -->
+<div id="fakeEntriesModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-slate-900">تعديل الأعداد الوهمية</h3>
+                    <p class="text-[11px] font-bold text-slate-400">رقم للعرض بس ومش بيدخل في السحب</p>
+                </div>
+            </div>
+            <button onclick="closeModal('fakeEntriesModal')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">العدد الوهمي اللي عايز يظهر (0 عشان تشيله)</label>
+            <input type="number" id="quickFakeInput" min="0" placeholder="مثلاً: 50" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3.5 py-3 text-base font-black text-center text-navy focus:outline-none focus:border-brand">
+            <div class="grid grid-cols-4 gap-1.5 mt-2.5">
+                <button type="button" onclick="setQuickFakePreset(0)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-600">0 (إلغاء)</button>
+                <button type="button" onclick="setQuickFakePreset(25)" class="py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-700">+25</button>
+                <button type="button" onclick="setQuickFakePreset(50)" class="py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-700">+50</button>
+                <button type="button" onclick="setQuickFakePreset(100)" class="py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-700">+100</button>
+            </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+            <button onclick="closeModal('fakeEntriesModal')" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition">إلغاء</button>
+            <button onclick="submitQuickFakeEntries()" class="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-extrabold transition">حفظ العدد</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL 6: نافذة التأكيد الاحترافية الداخلية
+     ═══════════════════════════════════════════════════════════ -->
+<div id="confirmActionModal" class="modal-backdrop fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+        <div id="confirmIconWrap" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+            <i id="confirmIcon" data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1.5">
+            <h3 class="text-base font-black text-slate-900" id="confirmTitle">تأكيد الإجراء</h3>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed" id="confirmMessage">متأكد من الخطوة دي؟</p>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+            <button onclick="closeModal('confirmActionModal')" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition">إلغاء</button>
+            <button id="confirmActionYesBtn" class="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-extrabold transition">تأكيد</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const ADMIN_PHONE = '01070817647';
-    const TRANSFER_PHONE = '01070817647';
+    const TRANSFER_PHONE = '010XXXXXXXX'; // اكتب الرقم الجديد هنا
 
     const SUPABASE_URL = 'https://dfisixrmxfbabxsxpacy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_30n7Lo_LfMxIfxcFdBLVcQ_eWUkCw52';
@@ -435,6 +492,8 @@
     let allSiteUsers = [];
     let adminContestsCache = [];
     let pendingPaidContest = null;
+    let editingFakeContestId = null;
+    let confirmCallback = null;
 
     document.getElementById('transferTargetPhone').textContent = TRANSFER_PHONE;
 
@@ -459,6 +518,34 @@
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function showConfirmModal({ title, message, confirmText = 'تأكيد', variant = 'brand', onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const yesBtn = document.getElementById('confirmActionYesBtn');
+        const iconWrap = document.getElementById('confirmIconWrap');
+        yesBtn.textContent = confirmText;
+
+        if (variant === 'danger') {
+            iconWrap.className = 'w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto';
+            iconWrap.innerHTML = `<i data-lucide="trash-2" class="w-6 h-6"></i>`;
+            yesBtn.className = 'flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold transition';
+        } else {
+            iconWrap.className = 'w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto';
+            iconWrap.innerHTML = `<i data-lucide="trophy" class="w-6 h-6"></i>`;
+            yesBtn.className = 'flex-1 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-extrabold transition';
+        }
+
+        confirmCallback = onConfirm;
+        openModal('confirmActionModal');
+        refreshIcons();
+    }
+
+    document.getElementById('confirmActionYesBtn').addEventListener('click', async () => {
+        const cb = confirmCallback;
+        closeModal('confirmActionModal');
+        if (typeof cb === 'function') await cb();
+    });
 
     function setContestPresetImage(url) {
         document.getElementById('contestImageInput').value = url;
@@ -736,7 +823,7 @@
                                     <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                                     <span>مبروك، بقيت جوه السحب!</span>
                                 </div>
-                                <p class="text-[11px] sm:text-xs font-bold text-emerald-700">استنّانا لحد ما السحب يخلص ونعلن الفائزين</p>
+                                <p class="text-[11px] sm:text-xs font-bold text-emerald-700">استنّانا لحد ما السحب يخلص ونعلن عن الفائزين</p>
                             </div>
                         `;
                     }
@@ -778,7 +865,7 @@
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${c.winner_phone ? 'bg-slate-100 text-slate-600' : (c.status === 'paused' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}">
                                     <span class="w-1.5 h-1.5 rounded-full ${c.winner_phone ? 'bg-slate-400' : (c.status === 'paused' ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse')}"></span>
-                                    ${c.winner_phone ? 'خلصت' : (c.status === 'paused' ? 'واصفة مؤقتاً' : 'شغالة')}
+                                    ${c.winner_phone ? 'خلصت' : (c.status === 'paused' ? 'واقفة مؤقتاً' : 'شغالة')}
                                 </span>
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold ${fee > 0 ? 'bg-brand-light text-brand' : 'bg-slate-100 text-slate-700'}">
                                     ${fee > 0 ? 'الاشتراك: ' + fee + ' جنيه' : 'ببلاش'}
@@ -880,7 +967,7 @@
         if (!pendingPaidContest) return;
         const txRef = document.getElementById('txRefInput').value.trim();
         if (!txRef) {
-            showToast('اكتب الرقم اللي حوّلت منه أو رقم العملية الأول', 'error');
+            showToast('اكتب الرقم اللي حوّلت منه الأول', 'error');
             return;
         }
         try {
@@ -1106,16 +1193,37 @@
         }
     }
 
-    async function quickUpdateFakeEntries(contestId, currentFake) {
-        const input = prompt('اكتب العدد الوهمي اللي عايز يظهر (0 عشان تشيله):', String(currentFake));
-        if (input === null) return;
-        const parsed = Math.max(0, parseInt(input, 10) || 0);
+    function quickUpdateFakeEntries(contestId, currentFake) {
+        editingFakeContestId = contestId;
+        const inputEl = document.getElementById('quickFakeInput');
+        inputEl.value = Math.max(0, Number(currentFake) || 0);
+        openModal('fakeEntriesModal');
+        refreshIcons();
+        setTimeout(() => inputEl.focus(), 100);
+    }
 
-        const { error } = await db.from('contests').update({ fake_entries: parsed }).eq('id', contestId);
+    function setQuickFakePreset(val) {
+        const inputEl = document.getElementById('quickFakeInput');
+        if (val === 0) {
+            inputEl.value = 0;
+        } else {
+            const current = Math.max(0, parseInt(inputEl.value, 10) || 0);
+            inputEl.value = current + val;
+        }
+    }
+
+    async function submitQuickFakeEntries() {
+        if (!editingFakeContestId) return;
+        const raw = document.getElementById('quickFakeInput').value;
+        const parsed = Math.max(0, parseInt(raw, 10) || 0);
+
+        const { error } = await db.from('contests').update({ fake_entries: parsed }).eq('id', editingFakeContestId);
         if (error) {
             showToast('مش عارفين نحدث العدد الوهمي دلوقتي', 'error');
             return;
         }
+        closeModal('fakeEntriesModal');
+        editingFakeContestId = null;
         showToast(parsed > 0 ? `خلينا العدد الوهمي ${parsed}` : 'شلنا العدد الوهمي', 'success');
         loadAdminContests();
     }
@@ -1213,11 +1321,18 @@
         loadAdminContests();
     }
 
-    async function deleteContest(id) {
-        if (!confirm('متأكد إنك عايز تمسح المسابقة دي خالص؟')) return;
-        await db.from('contests').delete().eq('id', id);
-        showToast('مسحنا المسابقة', 'success');
-        loadAdminContests();
+    function deleteContest(id) {
+        showConfirmModal({
+            title: 'مسح المسابقة',
+            message: 'متأكد إنك عايز تمسح المسابقة دي خالص؟ الخطوة دي مش هينفع ترجع فيها.',
+            confirmText: 'أيوه، امسح',
+            variant: 'danger',
+            onConfirm: async () => {
+                await db.from('contests').delete().eq('id', id);
+                showToast('مسحنا المسابقة', 'success');
+                loadAdminContests();
+            }
+        });
     }
 
     async function openParticipantsModal(contestId, title) {
@@ -1306,18 +1421,25 @@
         loadAdminContests();
     }
 
-    async function setContestWinner(contestId, winnerPhone) {
-        if (!confirm(`متأكد إن الرقم ${winnerPhone} هو اللي كسب المسابقة؟`)) return;
-        const { error } = await db.from('contests').update({
-            winner_phone: winnerPhone,
-            status: 'ended'
-        }).eq('id', contestId);
+    function setContestWinner(contestId, winnerPhone) {
+        showConfirmModal({
+            title: 'اختيار الفائز',
+            message: `متأكد إن الرقم ${winnerPhone} هو اللي كسب المسابقة؟ هيتم قفل السحب وإعلان الفائز فوراً.`,
+            confirmText: 'أيوه، هو الفايز',
+            variant: 'brand',
+            onConfirm: async () => {
+                const { error } = await db.from('contests').update({
+                    winner_phone: winnerPhone,
+                    status: 'ended'
+                }).eq('id', contestId);
 
-        if (!error) {
-            showToast(`ألف مبروك! اخترنا ${winnerPhone} فايز بالمسابقة`, 'success');
-            closeModal('participantsModal');
-            loadAdminContests();
-        }
+                if (!error) {
+                    showToast(`ألف مبروك! اخترنا ${winnerPhone} فايز بالمسابقة`, 'success');
+                    closeModal('participantsModal');
+                    loadAdminContests();
+                }
+            }
+        });
     }
 
     (function init() {
